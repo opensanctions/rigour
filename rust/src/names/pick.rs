@@ -395,206 +395,145 @@ fn levenshtein_pick(entries: &[String], weights: &[f64]) -> Vec<String> {
 mod tests {
     use super::*;
 
-    // ---- pick_name ----
-
     #[test]
-    fn empty_inputs() {
-        assert_eq!(pick_name(&[]), None);
-        assert_eq!(pick_name(&[""]), None);
-        assert_eq!(pick_name(&["", "   ", ""]), None);
-    }
-
-    #[test]
-    fn single_input() {
-        assert_eq!(pick_name(&["Putin"]).as_deref(), Some("Putin"));
-    }
-
-    #[test]
-    fn single_latin_short_circuits() {
-        let names = &["Vladimir Putin", "Владимир Путин", "Владимир Путин"];
-        assert_eq!(pick_name(names).as_deref(), Some("Vladimir Putin"));
-    }
-
-    #[test]
-    fn titlecase_bias() {
-        let names = &[
+    fn pick_name_cases() {
+        let cases: [(&[&str], Option<&str>); 7] = [
+            (&[], None),
+            (&[""], None),
+            (&["", "   ", ""], None),
+            (&["Putin"], Some("Putin")),
+            (&["", "PETER", "Peter"], Some("Peter")),
+            // A single Latin-dominant name short-circuits the ranking.
+            (
+                &["Vladimir Putin", "Владимир Путин", "Владимир Путин"],
+                Some("Vladimir Putin"),
+            ),
+            (
+                &[
+                    "Mitch McConnell",
+                    "Mičs Makonels",
+                    "Митч Макконнелл",
+                    "ميتش ماكونيل",
+                    "ミッチ・マコーネル",
+                    "미치 매코널",
+                ],
+                Some("Mitch McConnell"),
+            ),
+        ];
+        for (names, expected) in cases {
+            assert_eq!(pick_name(names).as_deref(), expected, "{names:?}");
+        }
+        let got = pick_name(&[
             "Vladimir Vladimirovich Putin",
             "Vladimir Vladimirovich PUTIN",
             "Vladimir Vladimirovich PUTIN",
-        ];
-        let got = pick_name(names).unwrap();
+        ])
+        .unwrap();
         assert!(got.contains("Putin"), "got {got:?}");
     }
 
     #[test]
-    fn cross_script_centroid() {
-        let names = &[
-            "Mitch McConnell",
-            "Mičs Makonels",
-            "Митч Макконнелл",
-            "ميتش ماكونيل",
-            "ミッチ・マコーネル",
-            "미치 매코널",
-        ];
-        assert_eq!(pick_name(names).as_deref(), Some("Mitch McConnell"));
-    }
-
-    #[test]
-    fn deterministic_across_reorder() {
-        let a = &[
+    fn pick_name_is_order_independent() {
+        let a = [
             "OCEAN SHIP MANAGEMENT AND OPERATION LLC",
             "OCEAN SHIP MANAGEMENT and OPERATION LLC",
         ];
-        let b = &[
-            "OCEAN SHIP MANAGEMENT and OPERATION LLC",
-            "OCEAN SHIP MANAGEMENT AND OPERATION LLC",
-        ];
-        assert_eq!(pick_name(a), pick_name(b));
-    }
-
-    #[test]
-    fn dirty_inputs() {
-        let names = &["", "PETER", "Peter"];
-        assert_eq!(pick_name(names).as_deref(), Some("Peter"));
-    }
-
-    #[test]
-    fn balanced_case_prefers_title_case() {
-        // Balanced case variants: `Gazprom` wins regardless of input
-        // order.
-        let a: Vec<&str> = std::iter::repeat_n("GAZPROM", 9)
+        let b = [a[1], a[0]];
+        assert_eq!(pick_name(&a), pick_name(&b));
+        // Balanced case variants resolve by case quality in either order.
+        let upper_first: Vec<&str> = std::iter::repeat_n("GAZPROM", 9)
             .chain(std::iter::repeat_n("Gazprom", 3))
             .collect();
-        assert_eq!(pick_name(&a).as_deref(), Some("Gazprom"));
-
-        let b: Vec<&str> = std::iter::repeat_n("Gazprom", 3)
+        let title_first: Vec<&str> = std::iter::repeat_n("Gazprom", 3)
             .chain(std::iter::repeat_n("GAZPROM", 9))
             .collect();
-        assert_eq!(pick_name(&b).as_deref(), Some("Gazprom"));
+        assert_eq!(pick_name(&upper_first).as_deref(), Some("Gazprom"));
+        assert_eq!(pick_name(&title_first).as_deref(), Some("Gazprom"));
     }
 
-    // ---- pick_case ----
-
     #[test]
-    fn pick_case_empty_and_single() {
+    fn pick_case_cases() {
         assert_eq!(pick_case(&[]), None);
-        assert_eq!(
-            pick_case(&["VLADIMIR PUTIN"]).as_deref(),
-            Some("VLADIMIR PUTIN")
-        );
-    }
-
-    #[test]
-    fn pick_case_basic_titlecase() {
-        let cases = &["Vladimir Putin", "Vladimir PUTIN", "VLADIMIR PUTIN"];
-        assert_eq!(pick_case(cases).as_deref(), Some("Vladimir Putin"));
-    }
-
-    #[test]
-    fn pick_case_weird_mix() {
-        let cases = &[
-            "Vladimir PuTin",
-            "VlaDimir PuTin",
-            "Vladimir PUTIN",
-            "VLADIMIR PUTIN",
+        let exact: [(&[&str], &str); 3] = [
+            (&["VLADIMIR PUTIN"], "VLADIMIR PUTIN"),
+            (
+                &["Vladimir Putin", "Vladimir PUTIN", "VLADIMIR PUTIN"],
+                "Vladimir Putin",
+            ),
+            (
+                &[
+                    "Vladimir PuTin",
+                    "VlaDimir PuTin",
+                    "Vladimir PUTIN",
+                    "VLADIMIR PUTIN",
+                ],
+                "Vladimir PuTin",
+            ),
         ];
-        assert_eq!(pick_case(cases).as_deref(), Some("Vladimir PuTin"));
-    }
-
-    #[test]
-    fn pick_case_sharp_s() {
-        // Prefers `Stößlein` (shorter, correct case) over the
-        // all-caps and SS variants.
-        let cases = &[
-            "Stefan Stösslein",
-            "Stefan Stößlein",
-            "Stefan Stößlein",
-            "STEFAN STÖSSLEIN",
+        for (names, expected) in exact {
+            assert_eq!(pick_case(names).as_deref(), Some(expected), "{names:?}");
+        }
+        // Equal case quality: the shorter form (ß, composed և) wins.
+        let shorter: [(&[&str], &str); 3] = [
+            (
+                &[
+                    "Stefan Stösslein",
+                    "Stefan Stößlein",
+                    "Stefan Stößlein",
+                    "STEFAN STÖSSLEIN",
+                ],
+                "Stößlein",
+            ),
+            (&["Max Strauß", "Max Strauss"], "Strauß"),
+            (
+                &["Գեւորգ Սամվելի Գորգիսյան", "Գևորգ Սամվելի Գորգիսյան"],
+                "Գևորգ",
+            ),
         ];
-        let out = pick_case(cases).unwrap();
-        assert!(out.contains("Stößlein"), "got {out:?}");
-
-        let cases = &["Max Strauß", "Max Strauss"];
-        let out = pick_case(cases).unwrap();
-        assert!(out.contains("Strauß"), "got {out:?}");
+        for (names, part) in shorter {
+            let out = pick_case(names).unwrap();
+            assert!(out.contains(part), "got {out:?}");
+        }
     }
 
     #[test]
-    fn pick_case_armenian() {
-        let cases = &["Գեւորգ Սամվելի Գորգիսյան", "Գևորգ Սամվելի Գորգիսյան"];
-        let out = pick_case(cases).unwrap();
-        // Composed form Գևորգ beats decomposed Գեւորգ (both score
-        // identically on case-quality, but shorter wins the length
-        // tiebreak).
-        assert!(out.contains("Գևորգ"), "got {out:?}");
-    }
-
-    // ---- reduce_names ----
-
-    #[test]
-    fn reduce_names_collapses_case_variants() {
-        let names = &[
+    fn reduce_names_cases() {
+        let reduced = reduce_names(&[
             "Vladimir Vladimirovich Putin",
             "Vladimir Vladimirovich PUTIN",
             "Vladimir Vladimirovich PUTINY",
             "Vladimir Vladimirovich PUTIN",
-        ];
-        let reduced = reduce_names(names);
+        ]);
         assert_eq!(reduced.len(), 2);
         assert!(reduced.contains(&"Vladimir Vladimirovich Putin".to_string()));
         assert!(reduced.contains(&"Vladimir Vladimirovich PUTINY".to_string()));
-    }
-
-    #[test]
-    fn reduce_names_picks_best_case() {
-        let names = &["Vladimir Putin", "Vladimir PUTIN", "VLADIMIR PUTIN"];
-        assert_eq!(reduce_names(names), vec!["Vladimir Putin".to_string()]);
-    }
-
-    #[test]
-    fn reduce_names_passthrough_short() {
+        assert_eq!(
+            reduce_names(&["Vladimir Putin", "Vladimir PUTIN", "VLADIMIR PUTIN"]),
+            vec!["Vladimir Putin".to_string()]
+        );
         assert!(reduce_names(&[]).is_empty());
         assert_eq!(reduce_names(&["."]), vec![".".to_string()]);
         assert_eq!(reduce_names(&["764"]), vec!["764".to_string()]);
+        // Non-name inputs each form their own group.
+        assert_eq!(reduce_names(&[".", "6161", " / "]).len(), 3);
+        // `ΚΟΣΜΟΣ` casefolds to non-final sigmas and no accent, so it
+        // groups with the unaccented forms only.
+        assert_eq!(
+            reduce_names(&["Κόσμος", "κόσμος", "κόσμος", "ΚΟΣΜΟΣ"]).len(),
+            2
+        );
+        assert_eq!(
+            reduce_names(&["Κοσμοσ", "κοσμοσ", "κοσμοσ", "ΚΟΣΜΟΣ"]).len(),
+            1
+        );
     }
 
     #[test]
-    fn reduce_names_greek_case_variants() {
-        // `ΚΟΣΜΟΣ`.casefold() yields the non-final sigma, which
-        // differs from `Κόσμος`.casefold() by the accent. So these
-        // are *two* groups, not one.
-        let names = &["Κόσμος", "κόσμος", "κόσμος", "ΚΟΣΜΟΣ"];
-        assert_eq!(reduce_names(names).len(), 2);
-
-        // Without the accent, all four collapse to one group.
-        let names = &["Κοσμοσ", "κοσμοσ", "κοσμοσ", "ΚΟΣΜΟΣ"];
-        assert_eq!(reduce_names(names).len(), 1);
-    }
-
-    #[test]
-    fn reduce_names_non_name_inputs_passthrough() {
-        // Non-alphabetic inputs each form their own group. With
-        // `require_names` dropped, nothing filters them out.
-        let names = &[".", "6161", " / "];
-        assert_eq!(reduce_names(names).len(), 3);
-    }
-
-    // ---- case_error_score ----
-
-    #[test]
-    fn case_error_orders_variants() {
-        // Lower = better. Title Case < ALL-CAPS < all-lower.
+    fn case_error_score_orders_variants() {
+        // Lower is better: Title Case beats ALL-CAPS and all-lower.
         let title = case_error_score("Gazprom");
-        let upper = case_error_score("GAZPROM");
-        let lower = case_error_score("gazprom");
-        assert!(title < upper, "title {title} should be < upper {upper}");
-        assert!(title < lower, "title {title} should be < lower {lower}");
-    }
-
-    #[test]
-    fn case_error_multiword() {
-        let good = case_error_score("Robert Smith");
-        let shouty = case_error_score("Robert SMITH");
-        assert!(good < shouty);
+        assert!(title < case_error_score("GAZPROM"));
+        assert!(title < case_error_score("gazprom"));
+        assert!(case_error_score("Robert Smith") < case_error_score("Robert SMITH"));
     }
 }

@@ -272,77 +272,39 @@ mod tests {
     use super::*;
 
     #[test]
-    fn wildcards_match_anything() {
-        assert!(NamePartTag::UNSET.can_match(NamePartTag::GIVEN));
-        assert!(NamePartTag::GIVEN.can_match(NamePartTag::UNSET));
-        assert!(NamePartTag::AMBIGUOUS.can_match(NamePartTag::FAMILY));
-        assert!(NamePartTag::STOP.can_match(NamePartTag::NICK));
-    }
-
-    #[test]
-    fn equal_tags_match() {
-        assert!(NamePartTag::GIVEN.can_match(NamePartTag::GIVEN));
-        assert!(NamePartTag::FAMILY.can_match(NamePartTag::FAMILY));
-    }
-
-    #[test]
-    fn given_vs_family_sides_reject() {
-        assert!(!NamePartTag::GIVEN.can_match(NamePartTag::FAMILY));
-        assert!(!NamePartTag::FAMILY.can_match(NamePartTag::GIVEN));
-    }
-
-    #[test]
-    fn patronymic_sides() {
-        // PATRONYMIC is in both side sets, but the rule rejects a
-        // match against any tag that sits in only one side.
-        assert!(!NamePartTag::PATRONYMIC.can_match(NamePartTag::GIVEN));
-        assert!(!NamePartTag::PATRONYMIC.can_match(NamePartTag::MIDDLE));
-        assert!(!NamePartTag::PATRONYMIC.can_match(NamePartTag::FAMILY));
-        assert!(NamePartTag::PATRONYMIC.can_match(NamePartTag::MATRONYMIC));
-    }
-
-    #[test]
-    fn tag_sort_is_stable_across_equal_tags() {
-        // `tag_sort_parts` in `names::part` sorts via
-        // `sort_by_key(|_| tag.order_index())`. Same-tag parts must
-        // preserve input order — the alignment fallback path depends
-        // on it for deterministic output. Guard against a future
-        // refactor swapping to `sort_unstable_by_key`.
-        let mut v: Vec<(NamePartTag, &'static str)> = vec![
-            (NamePartTag::UNSET, "a"),
-            (NamePartTag::UNSET, "c"),
-            (NamePartTag::UNSET, "x"),
-            (NamePartTag::GIVEN, "j"),
-            (NamePartTag::UNSET, "e"),
+    fn can_match_cases() {
+        use NamePartTag::*;
+        let cases = [
+            // UNSET, AMBIGUOUS and STOP are wildcards.
+            (UNSET, GIVEN, true),
+            (GIVEN, UNSET, true),
+            (AMBIGUOUS, FAMILY, true),
+            (STOP, NICK, true),
+            (GIVEN, GIVEN, true),
+            (FAMILY, FAMILY, true),
+            (GIVEN, FAMILY, false),
+            (FAMILY, GIVEN, false),
+            // PATRONYMIC is in both side sets, so it rejects any tag
+            // that sits in only one side.
+            (PATRONYMIC, GIVEN, false),
+            (PATRONYMIC, MIDDLE, false),
+            (PATRONYMIC, FAMILY, false),
+            (PATRONYMIC, MATRONYMIC, true),
         ];
-        v.sort_by_key(|(t, _)| t.order_index());
-        let order: Vec<&'static str> = v.iter().map(|(_, s)| *s).collect();
-        // GIVEN has a lower order_index than UNSET (given-names
-        // display before unknowns); the four UNSETs keep their
-        // input order: a, c, x, e.
-        assert_eq!(order, vec!["j", "a", "c", "x", "e"]);
+        for (a, b, expected) in cases {
+            assert_eq!(a.can_match(b), expected, "{a:?} {b:?}");
+        }
     }
 
     #[test]
-    fn order_covers_every_variant() {
-        for t in &[
-            NamePartTag::UNSET,
-            NamePartTag::AMBIGUOUS,
-            NamePartTag::TITLE,
-            NamePartTag::GIVEN,
-            NamePartTag::MIDDLE,
-            NamePartTag::FAMILY,
-            NamePartTag::TRIBAL,
-            NamePartTag::PATRONYMIC,
-            NamePartTag::MATRONYMIC,
-            NamePartTag::HONORIFIC,
-            NamePartTag::SUFFIX,
-            NamePartTag::NICK,
-            NamePartTag::STOP,
-            NamePartTag::NUM,
-            NamePartTag::LEGAL,
-        ] {
-            let _ = t.order_index();
-        }
+    fn order_index_ranks_tags() {
+        use NamePartTag::*;
+        // GIVEN before UNSET before FAMILY, LEGAL last. STOP shares
+        // UNSET's rank so particles keep their position in tag_sort
+        // (stability itself is covered on the Python side).
+        assert!(GIVEN.order_index() < UNSET.order_index());
+        assert!(UNSET.order_index() < FAMILY.order_index());
+        assert!(FAMILY.order_index() < LEGAL.order_index());
+        assert_eq!(STOP.order_index(), UNSET.order_index());
     }
 }

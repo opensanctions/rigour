@@ -326,10 +326,8 @@ mod tests {
     #[test]
     fn org_tagger_tags_aliases_on_unrewritten_text() {
         // "free zone establishment" is an alias of display "FZE"
-        // (generic LLC). On raw, un-rewritten text the alias itself
-        // must carry the ORG_CLASS evidence — the tagger's needle
-        // set is data-driven, not dependent on the compare-rewrite
-        // having canonicalised the alias to "fze" first.
+        // (generic LLC): class evidence must not depend on whether the
+        // compare-rewrite ran first.
         let tagger = get_tagger(TaggerKind::Org, FLAGS);
         let matches = tagger.tag("acme free zone establishment");
         assert!(
@@ -352,11 +350,8 @@ mod tests {
 
     #[test]
     fn org_tagger_tags_aliases_of_removal_specs() {
-        // The spec for "federal state budgetary institution" has
-        // `compare: ""` — deleted from comparison keys as noise —
-        // but `generic: SOE`: removal-from-comparison and class
-        // evidence are orthogonal, so the alias still tags when it
-        // appears in text.
+        // This spec has `compare: ""` (removed from comparison keys) but
+        // `generic: SOE`; removal and class evidence are independent.
         let tagger = get_tagger(TaggerKind::Org, FLAGS);
         let matches = tagger.tag("federal state budgetary institution rosgeolfond");
         assert!(
@@ -371,9 +366,6 @@ mod tests {
     #[test]
     fn person_tagger_matches_corpus_name() {
         let tagger = get_tagger(TaggerKind::Person, FLAGS);
-        // Any name from the corpus should produce at least one NAME
-        // symbol. Pick "john" — extremely common, should resolve to
-        // at least one Wikidata-keyed Symbol.
         let matches = tagger.tag("john smith");
         assert!(
             matches
