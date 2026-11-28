@@ -67,144 +67,86 @@ pub fn jaro_winkler_similarity(a: &str, b: &str) -> f64 {
 mod tests {
     use super::*;
 
-    // --- levenshtein ---
-
     #[test]
-    fn levenshtein_ascii_basic() {
-        assert_eq!(levenshtein("foo", "foo"), 0);
-        assert_eq!(levenshtein("foo", "bar"), 3);
-        // "bar" vs "bra" is a transposition — 2 edits under plain
-        // Levenshtein, 1 under Damerau (see test below).
-        assert_eq!(levenshtein("bar", "bra"), 2);
-        assert_eq!(levenshtein("foo", "foobar"), 3);
-        assert_eq!(levenshtein("foo", "Foo"), 1);
+    fn levenshtein_cases() {
+        let cases = [
+            ("foo", "foo", 0),
+            ("foo", "bar", 3),
+            // A transposition is two edits without Damerau.
+            ("bar", "bra", 2),
+            ("foo", "foobar", 3),
+            ("foo", "Foo", 1),
+            // Code points, not UTF-8 bytes.
+            ("café", "cafe", 1),
+            ("naïve", "naive", 1),
+            ("Straße", "Strasse", 2),
+            ("Путин", "Путин", 0),
+            ("Путин", "Путен", 1),
+            ("", "", 0),
+            ("abc", "", 3),
+            ("", "abc", 3),
+        ];
+        for (a, b, expected) in cases {
+            assert_eq!(levenshtein(a, b), expected, "{a:?} {b:?}");
+        }
     }
 
     #[test]
-    fn levenshtein_unicode_operates_on_codepoints() {
-        assert_eq!(levenshtein("café", "cafe"), 1);
-        assert_eq!(levenshtein("naïve", "naive"), 1);
-        assert_eq!(levenshtein("Straße", "Strasse"), 2);
+    fn cutoff_variants_return_cutoff_plus_one_when_exceeded() {
+        let lev = [
+            ("foo", "foo", 5, 0),
+            ("foo", "bar", 5, 3),
+            ("foo", "bar", 3, 3),
+            ("foo", "xxxxxxx", 2, 3),
+            ("hello", "xxxxx", 1, 2),
+        ];
+        for (a, b, cutoff, expected) in lev {
+            assert_eq!(levenshtein_cutoff(a, b, cutoff), expected, "{a:?} {b:?}");
+        }
+        let damerau = [
+            // Adjacent swaps cost 1, non-adjacent ones 2.
+            ("bar", "bra", 5, 1),
+            ("abcd", "abdc", 5, 1),
+            ("abcd", "dbca", 5, 2),
+            ("foo", "foo", 5, 0),
+            ("foo", "bar", 5, 3),
+            ("café", "cafe", 5, 1),
+            ("Путин", "Путен", 5, 1),
+            ("", "", 5, 0),
+            ("abc", "", 5, 3),
+            ("foo", "xxxxxxx", 2, 3),
+        ];
+        for (a, b, cutoff, expected) in damerau {
+            assert_eq!(
+                damerau_levenshtein_cutoff(a, b, cutoff),
+                expected,
+                "{a:?} {b:?}"
+            );
+        }
     }
 
     #[test]
-    fn levenshtein_cyrillic() {
-        assert_eq!(levenshtein("Путин", "Путин"), 0);
-        assert_eq!(levenshtein("Путин", "Путен"), 1);
+    fn jaro_family_bounds() {
+        for f in [jaro_similarity, jaro_winkler_similarity] {
+            assert_eq!(f("foo", "foo"), 1.0);
+            assert_eq!(f("abc", "xyz"), 0.0);
+            assert_eq!(f("café", "café"), 1.0);
+            assert_eq!(f("", ""), 1.0);
+            assert_eq!(f("abc", ""), 0.0);
+            assert_eq!(f("", "abc"), 0.0);
+        }
     }
 
     #[test]
-    fn levenshtein_empty() {
-        assert_eq!(levenshtein("", ""), 0);
-        assert_eq!(levenshtein("abc", ""), 3);
-        assert_eq!(levenshtein("", "abc"), 3);
-    }
-
-    #[test]
-    fn levenshtein_cutoff_returns_actual_when_under() {
-        assert_eq!(levenshtein_cutoff("foo", "foo", 5), 0);
-        assert_eq!(levenshtein_cutoff("foo", "bar", 5), 3);
-        assert_eq!(levenshtein_cutoff("foo", "bar", 3), 3);
-    }
-
-    #[test]
-    fn levenshtein_cutoff_returns_cutoff_plus_one_when_over() {
-        assert_eq!(levenshtein_cutoff("foo", "xxxxxxx", 2), 3);
-        assert_eq!(levenshtein_cutoff("hello", "xxxxx", 1), 2);
-    }
-
-    // --- damerau_levenshtein_cutoff ---
-
-    #[test]
-    fn damerau_counts_transposition_as_one() {
-        // The distinguishing case: adjacent-char swap is 1 edit
-        // under Damerau, 2 under plain Levenshtein.
-        assert_eq!(damerau_levenshtein_cutoff("bar", "bra", 5), 1);
-        assert_eq!(damerau_levenshtein_cutoff("abcd", "abdc", 5), 1);
-        // Non-adjacent swaps still cost 2.
-        assert_eq!(damerau_levenshtein_cutoff("abcd", "dbca", 5), 2);
-    }
-
-    #[test]
-    fn damerau_agrees_with_levenshtein_on_non_transpositions() {
-        assert_eq!(damerau_levenshtein_cutoff("foo", "foo", 5), 0);
-        assert_eq!(damerau_levenshtein_cutoff("foo", "bar", 5), 3);
-        assert_eq!(damerau_levenshtein_cutoff("café", "cafe", 5), 1);
-        assert_eq!(damerau_levenshtein_cutoff("Путин", "Путен", 5), 1);
-    }
-
-    #[test]
-    fn damerau_empty() {
-        assert_eq!(damerau_levenshtein_cutoff("", "", 5), 0);
-        assert_eq!(damerau_levenshtein_cutoff("abc", "", 5), 3);
-    }
-
-    #[test]
-    fn damerau_cutoff_exceeded_returns_cutoff_plus_one() {
-        // True distance > cutoff → cutoff + 1.
-        assert_eq!(damerau_levenshtein_cutoff("foo", "xxxxxxx", 2), 3);
-    }
-
-    // --- jaro_similarity ---
-
-    #[test]
-    fn jaro_identity_and_disjoint() {
-        assert_eq!(jaro_similarity("foo", "foo"), 1.0);
-        assert_eq!(jaro_similarity("abc", "xyz"), 0.0);
-    }
-
-    #[test]
-    fn jaro_no_prefix_bonus() {
-        // The distinguishing case: plain Jaro doesn't reward shared
-        // leading prefixes, so Jaro-Winkler always scores >= Jaro
-        // for inputs that share a prefix.
+    fn jaro_winkler_prefix_bonus() {
         let j = jaro_similarity("Vladimir", "Vladmir");
         let jw = jaro_winkler_similarity("Vladimir", "Vladmir");
         assert!(jw > j, "jw={jw} j={j}");
-    }
-
-    #[test]
-    fn jaro_empty_inputs() {
-        assert_eq!(jaro_similarity("", ""), 1.0);
-        assert_eq!(jaro_similarity("abc", ""), 0.0);
-        assert_eq!(jaro_similarity("", "abc"), 0.0);
-    }
-
-    // --- jaro_winkler_similarity ---
-
-    #[test]
-    fn jaro_winkler_identity_and_disjoint() {
-        assert_eq!(jaro_winkler_similarity("foo", "foo"), 1.0);
-        // No shared codepoints within the matching window.
-        assert_eq!(jaro_winkler_similarity("abc", "xyz"), 0.0);
-    }
-
-    #[test]
-    fn jaro_winkler_prefix_bonus_lifts_near_misses() {
-        // Shared 4-char prefix triggers the Winkler weighting; near-miss
-        // scores noticeably above 0.9.
-        assert!(jaro_winkler_similarity("Vladimir", "Vladmir") > 0.9);
-        assert!(jaro_winkler_similarity("foo", "foox") > 0.9);
-        assert!(jaro_winkler_similarity("foo", "foox") < 1.0);
-    }
-
-    #[test]
-    fn jaro_winkler_unicode_codepoint_correct() {
-        assert_eq!(jaro_winkler_similarity("café", "café"), 1.0);
-        // One-codepoint diff in a 4-char string: comparison happens
-        // at the codepoint level (é ≠ e), and the 3 shared leading
-        // chars trigger the Winkler prefix bonus — score lands in
-        // the high-Jaro band but well below 1.0.
+        assert!(jw > 0.9, "{jw}");
+        let s = jaro_winkler_similarity("foo", "foox");
+        assert!(s > 0.9 && s < 1.0, "{s}");
+        // é ≠ e at the code-point level.
         let s = jaro_winkler_similarity("café", "cafe");
-        assert!(s > 0.8 && s < 1.0, "got {s}");
-    }
-
-    #[test]
-    fn jaro_winkler_empty_inputs() {
-        // Two empty strings are conventionally identical (1.0) under
-        // the rapidfuzz crate's normalized_similarity.
-        assert_eq!(jaro_winkler_similarity("", ""), 1.0);
-        assert_eq!(jaro_winkler_similarity("abc", ""), 0.0);
-        assert_eq!(jaro_winkler_similarity("", "abc"), 0.0);
+        assert!(s > 0.8 && s < 1.0, "{s}");
     }
 }

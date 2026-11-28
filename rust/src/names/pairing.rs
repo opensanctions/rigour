@@ -797,16 +797,11 @@ mod tests {
 
     #[test]
     fn overlapping_q_spans_bind_widest_first() {
-        // The AC tagger emits overlapping same-symbol spans when
-        // one alias is a prefix of another (e.g. "PLA" and
-        // "PLA China" both map to DOMAIN:PLA against "PLA China").
-        // The wider span must claim the lone r-side span; the
-        // narrower one is strictly worse evidence and drops out.
+        // "PLA" and "PLA China" both map to DOMAIN:PLA; the wider q-span
+        // must claim the lone r-side span.
         let sym_pla = sym(SymbolCategory::DOMAIN, "PLA");
         let q = vec![
-            // Insertion order mirrors the AC tagger: shorter match
-            // completes first, so the [pla]-only span arrives before
-            // the [pla, china] span.
+            // The AC tagger emits the shorter match first.
             mk_span(vec![mk_part(0, NamePartTag::UNSET, 3)], sym_pla.clone()),
             mk_span(
                 vec![
@@ -948,14 +943,9 @@ mod tests {
 
     #[test]
     fn edge_sort_key_total_order_on_cross_bound_masks() {
-        // Cross-bound same-symbol edges — e.g. the greedy binder
-        // forced into (q=0b01, r=0b11) / (q=0b11, r=0b01) by a
-        // spans_can_pair rejection — share the lowest set bit on
-        // both sides. A trailing_zeros() projection keys them
-        // identically, so their sorted order (and hence the
-        // enumeration order and output) would follow pre-sort
-        // HashMap order. The full-mask key must distinguish them
-        // and yield the same sequence from either permutation.
+        // Cross-bound same-symbol edges (q=0b01, r=0b11) and
+        // (q=0b11, r=0b01) share their lowest set bits; the key must
+        // still order them, or output follows HashMap order.
         let s = sym(SymbolCategory::INITIAL, "j");
         let a = mk_edge(0b01, 0b11, s.clone());
         let b = mk_edge(0b11, 0b01, s.clone());

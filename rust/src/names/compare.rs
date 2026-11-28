@@ -762,9 +762,7 @@ mod tests {
 
     #[test]
     fn similar_pairs_loaded() {
-        // Confusable-pair lookup must hit on both directions of a
-        // listed pair without the caller normalising them — the
-        // genscript pre-expands.
+        // The genscript pre-expands pairs, so both directions hit.
         assert!(SIMILAR_PAIRS.contains(&('0', 'o')));
         assert!(SIMILAR_PAIRS.contains(&('o', '0')));
         assert!(SIMILAR_PAIRS.contains(&('1', 'l')));
@@ -780,7 +778,7 @@ mod tests {
         // Digit
         assert_eq!(edit_cost(&cfg, Op::Replace, Some('5'), Some('8')), 1.5);
         // Non-ASCII numerals get the digit tier too: Arabic-Indic,
-        // Devanagari, fullwidth (issue #233).
+        // Devanagari, fullwidth. Regression: #233.
         assert_eq!(edit_cost(&cfg, Op::Replace, Some('٣'), Some('٤')), 1.5);
         assert_eq!(edit_cost(&cfg, Op::Replace, Some('३'), Some('a')), 1.5);
         assert_eq!(edit_cost(&cfg, Op::Insert, None, Some('３')), 1.5);
@@ -791,8 +789,6 @@ mod tests {
 
     #[test]
     fn edit_cost_honours_config_overrides() {
-        // Override the digit-mismatch cost — the same DP would
-        // otherwise return the default 1.5.
         let cfg = CompareConfig {
             cost_digit: 0.3,
             ..CompareConfig::default()
@@ -823,10 +819,8 @@ mod tests {
 
     #[test]
     fn costs_similarity_short_disables() {
-        // The fail-closed property: 2-char tokens have budget zero,
-        // so any non-zero edit fails the cap. Stops the matcher
-        // from over-firing on 2-char Chinese given names, vessel
-        // hull suffixes, initials, etc.
+        // Fail-closed: 2-char tokens have budget zero, so any edit fails
+        // the cap (2-char Chinese given names, hull suffixes, initials).
         let cfg = CompareConfig::default();
         let costs = vec![1.0, 0.0];
         assert_eq!(costs_similarity(&cfg, &costs), 0.0);
@@ -841,13 +835,9 @@ mod tests {
 
     #[test]
     fn align_transposition_prefers_distributive_path() {
-        // Adjacent transpositions ("donlad" vs "donald") have two
-        // equally-optimal alignments under unit cost — sub+sub
-        // (concentrates 2.0 on one span, both sides) or
-        // del+match+ins (1.0 to each side). The tie-break must
-        // pick the distributive path, otherwise the per-side
-        // budget cap rejects the cluster on a typo it should
-        // accept.
+        // "donlad"/"donald" ties sub+sub (2.0 on both sides) with
+        // del+match+ins (1.0 per side). The per-side budget cap needs
+        // the distributive path, or this typo fails the cluster.
         let cfg = CompareConfig::default();
         let q: Vec<char> = "donlad".chars().collect();
         let r: Vec<char> = "donald".chars().collect();
@@ -863,10 +853,9 @@ mod tests {
 
     #[test]
     fn run_align_caps_joined_length() {
-        // A pathological pair of many single-char parts must not
-        // allocate an unbounded matrix (issue #230): only parts whose
-        // chars fall within MAX_NAME_LENGTH get a cost stream; the
-        // rest stay empty and surface as solos downstream.
+        // Many single-char parts must not allocate an unbounded matrix
+        // (regression: #230): only parts within MAX_NAME_LENGTH chars get
+        // a cost stream; the rest stay empty and surface as solos.
         let cfg = CompareConfig::default();
         let parts: Vec<String> = (0..MAX_NAME_LENGTH * 2).map(|_| "x".to_string()).collect();
         let align = run_align(&cfg, &parts, &parts);

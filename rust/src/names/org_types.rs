@@ -508,10 +508,9 @@ mod tests {
 
     #[test]
     fn display_no_panic_on_byte_shifting_lowercase() {
-        // KELVIN SIGN (U+212A, 3 bytes) lowercases to 'k' (1 byte)
-        // and U+023A (2 bytes) to U+2C65 (3 bytes) — the old total-
-        // byte-length parity check passed while per-char offsets were
-        // misaligned, slicing mid-char and panicking.
+        // KELVIN SIGN (U+212A, 3 bytes) lowercases to 'k' (1 byte) and
+        // U+023A (2 bytes) to U+2C65 (3 bytes): offsets must be mapped
+        // per char, or the splice lands mid-char.
         assert_eq!(
             replace_display("\u{212A} gmbh \u{23A}\u{23A}", COMPARE_FLAGS, Cleanup::Noop),
             "\u{212A} GmbH \u{23A}\u{23A}"

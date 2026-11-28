@@ -1,3 +1,5 @@
+import pytest
+
 from rigour.text.distance import (
     is_levenshtein_plausible,
     jaro,
@@ -7,12 +9,18 @@ from rigour.text.distance import (
 )
 
 
-def test_levenshtein():
-    assert levenshtein("foo", "foo") == 0
-    assert levenshtein("foo", "bar") == 3
-    assert levenshtein("bar", "bra") == 2
-    assert levenshtein("foo", "foobar") == 3
-    assert levenshtein("foo", "Foo") == 1
+@pytest.mark.parametrize(
+    "a,b,expected",
+    [
+        ("foo", "foo", 0),
+        ("foo", "bar", 3),
+        ("bar", "bra", 2),
+        ("foo", "foobar", 3),
+        ("foo", "Foo", 1),
+    ],
+)
+def test_levenshtein(a: str, b: str, expected: int):
+    assert levenshtein(a, b) == expected
 
 
 def test_jaro_winkler():
@@ -62,13 +70,18 @@ def test_compare_levenshtein():
     assert levenshtein_similarity("John Smith", "Fredrick Smith") < 0.5
 
 
-def test_is_levenshtein_plausible():
-    assert is_levenshtein_plausible("John Smith", "John Smith")
-    assert is_levenshtein_plausible("Rotenberg", "Rothenberg")
-    assert is_levenshtein_plausible("Rotenberg", "Rothenburg")
-    assert not is_levenshtein_plausible("Rotenberg", "Rothenburgy")
-    assert not is_levenshtein_plausible("Oleg", "Olga")
-    assert not is_levenshtein_plausible("John", "Johnny")
-
-    # TODO: flip this via lists?
-    assert is_levenshtein_plausible("Alexandra", "Alexander")
+@pytest.mark.parametrize(
+    "a,b,expected",
+    [
+        ("John Smith", "John Smith", True),
+        ("Rotenberg", "Rothenberg", True),
+        ("Rotenberg", "Rothenburg", True),
+        ("Rotenberg", "Rothenburgy", False),
+        ("Oleg", "Olga", False),
+        ("John", "Johnny", False),
+        # TODO: flip this via lists?
+        ("Alexandra", "Alexander", True),
+    ],
+)
+def test_is_levenshtein_plausible(a: str, b: str, expected: bool):
+    assert is_levenshtein_plausible(a, b) is expected
