@@ -1,4 +1,6 @@
 
+import pytest
+
 from rigour.names.name import Name
 from rigour.names.ordering import align_person_name_order
 from rigour.names.part import NamePart
@@ -10,127 +12,45 @@ def make(name: str) -> list[NamePart]:
     return list(obj.parts)
 
 
-def tokens_eq(a: list[NamePart], b: list[str]) -> bool:
-    if len(a) != len(b):
-        return False
-    for i, part in enumerate(a):
-        if part.form != b[i]:
-            return False
-    return True
-
-
-def test_align_person_name_order():
-    query = make("John Doe")
-    result = make("Doe, John")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 2
-    assert len(result_sorted) == 2
-    assert tokens_eq(query_sorted, ["john", "doe"])
-    assert tokens_eq(result_sorted, ["john", "doe"])
-
-    query = make("John Dow")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 2
-    assert tokens_eq(query_sorted, ["john", "dow"])
-    assert tokens_eq(result_sorted, ["john", "doe"])
-
-    query = make("John Richard Smith")
-    result = make("Smith, John")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 3
-    assert tokens_eq(query_sorted, ["smith", "john", "richard"])
-
-    query = make("John Richard Smyth")
-    result = make("Smith, John")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 3
-    assert tokens_eq(result_sorted, ["john", "smith"])
-    assert tokens_eq(query_sorted, ["john", "smyth", "richard"])
-
-    query = make("Vladimir Vladimirovitch Putin")
-    result = make("Vladimir Putin")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 3
-    assert tokens_eq(query_sorted, ["vladimir", "putin", "vladimirovitch"])
-
-    query = make("Vladimir Vladimirovitch Putin")
-    result = make("Vladimir Pudin")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 3
-    assert tokens_eq(query_sorted, ["vladimir", "putin", "vladimirovitch"])
-
-    query = make("Vladimir Putin")
-    result = make("Vladimir Vladimirovitch Putin")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 2
-    assert tokens_eq(result_sorted, ["vladimir", "putin", "vladimirovitch"])
-
-
-def test_name_packing():
-    query = make("Ali Al-Sabah")
-    result = make("Alsabah, Ali")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 3
-    assert len(result_sorted) == 2
-    assert tokens_eq(query_sorted, ["ali", "al", "sabah"])
-    assert tokens_eq(result_sorted, ["ali", "alsabah"])
-
-    query = make("Mohammed Abd Al-Rahman")
-    result = make("Abdalrahman, Mohammed")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 4
-    assert len(result_sorted) == 2
-
-    query = make("RamiMakhlouf")
-    result = make("Maklouf, Ramy")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 1
-    assert len(result_sorted) == 2
-    assert tokens_eq(result_sorted, ["ramy", "maklouf"])
-
-    query = make("AlisherUsmanov")
-    result = make("Alisher Usmanov")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 1
-    assert len(result_sorted) == 2
-
-    query = make("Alisher Usmanov")
-    result = make("AlisherUsmanov")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 2
-    assert len(result_sorted) == 1
-    assert tokens_eq(query_sorted, ["alisher", "usmanov"])
-
-    query = make("Usmanov Alisher")
-    result = make("AlisherUsmanov")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 2
-    assert len(result_sorted) == 1
-    assert tokens_eq(query_sorted, ["alisher", "usmanov"])
-
-
-def test_align_person_special_cases():
-    query = make("John")
-    result = make("Doe")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 1
-    assert len(result_sorted) == 1
-
-    query_sorted, result_sorted = align_person_name_order([], [])
-    assert len(query_sorted) == 0
-    assert len(result_sorted) == 0
-
-    query = make("Sergei Ivanovich")
-    result = make("Sergei")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 2
-    assert len(result_sorted) == 1
-
-    query = make("Sergei")
-    result = make("Sergei Ivanovich")
-    query_sorted, result_sorted = align_person_name_order(query, result)
-    assert len(query_sorted) == 1
-    assert len(result_sorted) == 2
+@pytest.mark.parametrize(
+    "query, result, q_len, r_len, q_forms, r_forms",
+    [
+        ("John Doe", "Doe, John", 2, 2, ["john", "doe"], ["john", "doe"]),
+        ("John Dow", "Doe, John", 2, 2, ["john", "dow"], ["john", "doe"]),
+        ("John Richard Smith", "Smith, John", 3, 2, ["smith", "john", "richard"], None),
+        ("John Richard Smyth", "Smith, John", 3, 2, ["john", "smyth", "richard"], ["john", "smith"]),
+        ("Vladimir Vladimirovitch Putin", "Vladimir Putin", 3, 2, ["vladimir", "putin", "vladimirovitch"], None),
+        ("Vladimir Vladimirovitch Putin", "Vladimir Pudin", 3, 2, ["vladimir", "putin", "vladimirovitch"], None),
+        ("Vladimir Putin", "Vladimir Vladimirovitch Putin", 2, 3, None, ["vladimir", "putin", "vladimirovitch"]),
+        # Packing: short parts on one side pair with one long token.
+        ("Ali Al-Sabah", "Alsabah, Ali", 3, 2, ["ali", "al", "sabah"], ["ali", "alsabah"]),
+        ("Mohammed Abd Al-Rahman", "Abdalrahman, Mohammed", 4, 2, None, None),
+        ("RamiMakhlouf", "Maklouf, Ramy", 1, 2, None, ["ramy", "maklouf"]),
+        ("AlisherUsmanov", "Alisher Usmanov", 1, 2, None, None),
+        ("Alisher Usmanov", "AlisherUsmanov", 2, 1, ["alisher", "usmanov"], None),
+        ("Usmanov Alisher", "AlisherUsmanov", 2, 1, ["alisher", "usmanov"], None),
+        # Unmatched and uneven inputs keep every part.
+        ("John", "Doe", 1, 1, None, None),
+        ("", "", 0, 0, None, None),
+        ("Sergei Ivanovich", "Sergei", 2, 1, None, None),
+        ("Sergei", "Sergei Ivanovich", 1, 2, None, None),
+    ],
+)
+def test_align_person_name_order(
+    query: str,
+    result: str,
+    q_len: int,
+    r_len: int,
+    q_forms: list[str] | None,
+    r_forms: list[str] | None,
+) -> None:
+    q, r = align_person_name_order(make(query), make(result))
+    assert len(q) == q_len
+    assert len(r) == r_len
+    if q_forms is not None:
+        assert [p.form for p in q] == q_forms
+    if r_forms is not None:
+        assert [p.form for p in r] == r_forms
 
 
 def test_align_tagged_person_name_parts():
@@ -234,32 +154,22 @@ def test_align_stable_under_ties():
     assert [p.form for p in r1] == [p.form for p in r2]
 
 
-def test_align_empty_left():
-    """Empty-left short-circuit: returns ([], tag_sort(right))."""
-    result = make("John Doe")
-    left, right = align_person_name_order([], result)
+def test_align_empty_side() -> None:
+    # Empty left short-circuits to ([], tag_sort(right)); empty right
+    # falls back to tag_sort on both sides.
+    left, right = align_person_name_order([], make("John Doe"))
     assert len(left) == 0
     assert len(right) == 2
-    # Right side came through tag_sort — both parts are UNSET so the
-    # sort is stable on their input order.
     assert {p.form for p in right} == {"john", "doe"}
-
-
-def test_align_empty_right():
-    """Empty-right case: no pair ever fires, falls back to tag_sort
-    on both sides. Left keeps its parts, right stays empty."""
-    query = make("John Doe")
-    left, right = align_person_name_order(query, [])
+    left, right = align_person_name_order(make("John Doe"), [])
     assert len(left) == 2
     assert len(right) == 0
     assert {p.form for p in left} == {"john", "doe"}
 
 
 def test_align_similarity_floor():
-    """Genuinely-different parts should not pair just because the
-    greedy loop wants some match — `_name_levenshtein`'s 0.3 floor
-    kicks in. With zero-overlap inputs, best_score stays 0.0 and the
-    loop breaks immediately, falling through to tag_sort."""
+    """Pairs below the 0.3 similarity floor never align; with no pair
+    at all, both sides fall back to tag_sort."""
     query = make("John Smith")
     result = make("Xyz Qpr")
     q, r = align_person_name_order(query, result)
@@ -273,10 +183,7 @@ def test_align_similarity_floor():
 
 
 def test_align_packing_respects_tags():
-    """Packing via `_pack_short_parts` gates candidates on
-    `NamePartTag.can_match` against the anchor's tag. A candidate
-    that would otherwise pack (by string similarity) is excluded if
-    its tag is incompatible."""
+    """Packing only takes candidates whose tag can match the anchor's."""
     # Anchor "alsabah" tagged FAMILY. Candidates are "al" (GIVEN)
     # and "sabah" (FAMILY). Without tags, al+sabah would pack into
     # alsabah; here "al" is skipped because GIVEN doesn't match
@@ -305,4 +212,4 @@ def test_align_packing_respects_tags():
     q2, r2 = align_person_name_order(query2, result2)
     assert len(q2) == 1
     assert len(r2) == 2
-    assert tokens_eq(r2, ["al", "sabah"])
+    assert [p.form for p in r2] == ["al", "sabah"]
