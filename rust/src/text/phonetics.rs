@@ -37,28 +37,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn metaphone_basic() {
-        assert_eq!(metaphone(""), "");
-        assert_eq!(metaphone("Robert"), "RBRT");
-        assert_eq!(metaphone("Philadelphia"), "FLTLF");
-    }
-
-    #[test]
-    fn soundex_basic() {
-        assert_eq!(soundex(""), "");
-        assert_eq!(soundex("Robert"), "R163");
-        assert_eq!(soundex("Ashcraft"), "A261");
+    fn phonetic_codes() {
+        let cases = [
+            ("", "", ""),
+            ("Robert", "RBRT", "R163"),
+            ("Philadelphia", "FLTLF", "P434"),
+            ("Ashcraft", "AXKRFT", "A261"),
+        ];
+        for (input, meta, sndx) in cases {
+            assert_eq!(metaphone(input), meta, "{input:?}");
+            assert_eq!(soundex(input), sndx, "{input:?}");
+        }
     }
 
     #[test]
     fn non_ascii_is_safe() {
-        // rphonetic panics on char-boundary violations for inputs
-        // containing multi-byte chars (e.g. Latin extended `ĸ` in
-        // `alaĸsandravic`). Both wrappers must short-circuit before
-        // handing such input through.
-        assert_eq!(metaphone("ALAĸSANDRAVIC"), "");
-        assert_eq!(metaphone("müller"), "");
-        assert_eq!(soundex("ALAĸSANDRAVIC"), "");
-        assert_eq!(soundex("müller"), "");
+        // rphonetic panics on multi-byte chars; both wrappers return "".
+        for input in ["ALAĸSANDRAVIC", "müller"] {
+            assert_eq!(metaphone(input), "", "{input:?}");
+            assert_eq!(soundex(input), "", "{input:?}");
+        }
     }
 }

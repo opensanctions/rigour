@@ -599,124 +599,95 @@ pub fn maybe_ascii(text: &str, drop: bool) -> String {
 mod tests {
     use super::*;
 
-    // --- should_ascii ---
-
-    #[test]
-    fn should_ascii_admits_latinize_scripts() {
-        assert!(should_ascii("hello"));
-        assert!(should_ascii("Владимир"));
-        assert!(should_ascii("Αθήνα"));
-        assert!(should_ascii("Միթչել"));
-        assert!(should_ascii("ნინო"));
-        assert!(should_ascii("김민석"));
+    fn check(cases: &[(&str, &str)], drop: bool) {
+        for (input, expected) in cases {
+            assert_eq!(maybe_ascii(input, drop), *expected, "{input:?}");
+        }
     }
 
     #[test]
-    fn should_ascii_rejects_non_latinize() {
-        assert!(!should_ascii("中国"));
-        assert!(!should_ascii("日本"));
-        assert!(!should_ascii("بشار"));
-        assert!(!should_ascii("สวัสดี"));
-        assert!(!should_ascii("नमस्ते"));
-    }
-
-    #[test]
-    fn should_ascii_handles_mixed_scripts() {
-        // Latin + Cyrillic — both admitted
+    fn should_ascii_admits_only_latinize_scripts() {
+        for text in ["hello", "Владимир", "Αθήνα", "Միթչել", "ნინო", "김민석"]
+        {
+            assert!(should_ascii(text), "{text:?}");
+        }
+        for text in ["中国", "日本", "بشار", "สวัสดี", "नमस्ते"] {
+            assert!(!should_ascii(text), "{text:?}");
+        }
         assert!(should_ascii("Hello мир"));
-        // Latin + Han — Han rejects
         assert!(!should_ascii("Tokyo東京"));
+        // No real script at all is vacuously admitted.
+        for text in ["", "   ", "123", "!@#$%", "2024-12-31"] {
+            assert!(should_ascii(text), "{text:?}");
+        }
     }
 
     #[test]
-    fn should_ascii_vacuous_cases() {
-        // Empty, pure-punct, pure-digit — text_scripts returns
-        // nothing, all() is vacuously true.
-        assert!(should_ascii(""));
-        assert!(should_ascii("   "));
-        assert!(should_ascii("123"));
-        assert!(should_ascii("!@#$%"));
-        assert!(should_ascii("2024-12-31"));
-    }
-
-    // --- maybe_ascii: admitted scripts ---
-
-    #[test]
-    fn maybe_ascii_pure_ascii_passthrough() {
-        assert_eq!(maybe_ascii("hello", false), "hello");
+    fn maybe_ascii_latin() {
+        let cases = [
+            ("hello", "hello"),
+            ("", ""),
+            ("2024-12-31", "2024-12-31"),
+            ("!@#", "!@#"),
+            ("café", "cafe"),
+            ("naïve", "naive"),
+            ("Zürich", "Zurich"),
+            // Native Latin diacritics fold without digraphs.
+            ("Škoda", "Skoda"),
+            ("Milošević", "Milosevic"),
+            ("Şahin", "Sahin"),
+            ("Ștefan", "Stefan"),
+            ("Țiriac", "Tiriac"),
+            ("Lars Løkke", "Lars Lokke"),
+            ("weißbier", "weissbier"),
+            ("Əhməd", "Ahmad"),
+            ("Kɔfi", "Kofi"),
+            ("aɣa", "aga"),
+            ("ʕAli", "Ali"),
+            ("ĳsselmeer", "ijsselmeer"),
+            ("Ĳsselmeer", "IJsselmeer"),
+            ("paraŀlel", "parallel"),
+        ];
+        check(&cases, false);
         assert_eq!(maybe_ascii("hello", true), "hello");
-        assert_eq!(maybe_ascii("", false), "");
-    }
-
-    #[test]
-    fn maybe_ascii_latin_diacritics() {
-        assert_eq!(maybe_ascii("café", false), "cafe");
-        assert_eq!(maybe_ascii("naïve", false), "naive");
-        assert_eq!(maybe_ascii("Zürich", false), "Zurich");
-        // No digraphs for native Latin diacritics.
-        assert_eq!(maybe_ascii("Škoda", false), "Skoda");
-        assert_eq!(maybe_ascii("Milošević", false), "Milosevic");
-        assert_eq!(maybe_ascii("Şahin", false), "Sahin");
-        assert_eq!(maybe_ascii("Ștefan", false), "Stefan");
-        assert_eq!(maybe_ascii("Țiriac", false), "Tiriac");
-    }
-
-    #[test]
-    fn maybe_ascii_latin_fallback_table() {
-        assert_eq!(maybe_ascii("Lars Løkke", false), "Lars Lokke");
-        assert_eq!(maybe_ascii("weißbier", false), "weissbier");
-        assert_eq!(maybe_ascii("Əhməd", false), "Ahmad");
-        assert_eq!(maybe_ascii("Kɔfi", false), "Kofi");
-        assert_eq!(maybe_ascii("aɣa", false), "aga");
-        assert_eq!(maybe_ascii("ʕAli", false), "Ali");
-    }
-
-    #[test]
-    fn maybe_ascii_latin_extended_residue_cases() {
-        // The original panic trigger: U+0138 KRA mid-string.
+        // U+0138 KRA mid-string once panicked metaphone downstream.
         let out = maybe_ascii("ALAĸSANDRAVIC", false);
         assert!(out.is_ascii(), "{out}");
         assert_eq!(out.to_lowercase(), "alaqsandravic");
-        // Dutch ij ligature.
-        assert_eq!(maybe_ascii("ĳsselmeer", false), "ijsselmeer");
-        assert_eq!(maybe_ascii("Ĳsselmeer", false), "IJsselmeer");
-        // Africanist / medievalist letters handled by CLDR or fallback.
-        assert!(maybe_ascii("ƙarshe", false).is_ascii());
-        assert!(maybe_ascii("ɓolo", false).is_ascii());
-        assert!(maybe_ascii("Ɓolo", false).is_ascii());
-        assert!(maybe_ascii("Ǝkwu", false).is_ascii());
-        assert!(maybe_ascii("Ʒandarma", false).is_ascii());
-        // Catalan geminate middle dot is stripped.
-        assert_eq!(maybe_ascii("paraŀlel", false), "parallel");
+        for text in ["ƙarshe", "ɓolo", "Ɓolo", "Ǝkwu", "Ʒandarma"] {
+            assert!(maybe_ascii(text, false).is_ascii(), "{text:?}");
+        }
     }
 
     #[test]
     fn maybe_ascii_cyrillic() {
-        assert_eq!(maybe_ascii("Владимир", false), "Vladimir");
-        assert_eq!(maybe_ascii("Шевченко", false), "Shevchenko");
-        assert_eq!(maybe_ascii("Щукин", false), "Shchukin");
-        assert_eq!(maybe_ascii("Жуков", false), "Zhukov");
-        assert_eq!(maybe_ascii("Цой", false), "Tsoi");
-        assert_eq!(maybe_ascii("Яценюк", false), "Yatsenyuk");
-        assert_eq!(maybe_ascii("Зеленский", false), "Zelensky");
-        assert_eq!(maybe_ascii("Ґудзь", false), "Gudz");
-    }
-
-    #[test]
-    fn maybe_ascii_cyrillic_languages() {
-        assert_eq!(maybe_ascii("Гіркін", false), "Hirkin");
-        assert_eq!(maybe_ascii("Милошевић", false), "Milosevic");
-        assert_eq!(maybe_ascii("Љубљана", false), "Ljubljana");
-        assert_eq!(maybe_ascii("Ђоковић", false), "Djokovic");
-        assert_eq!(maybe_ascii("Џеко", false), "Dzeko");
-        assert_eq!(maybe_ascii("Қазақстан", false), "Qazaqstan");
-        assert_eq!(maybe_ascii("Җәлил", false), "Jalil");
-        assert_eq!(maybe_ascii("Нохчӏийчоь", false), "Nohchiicho");
-        assert_eq!(maybe_ascii("Ѳеодоръ", false), "Feodor");
-    }
-
-    #[test]
-    fn maybe_ascii_decomposed_input() {
+        let cases = [
+            ("Владимир", "Vladimir"),
+            ("Шевченко", "Shevchenko"),
+            ("Щукин", "Shchukin"),
+            ("Жуков", "Zhukov"),
+            ("Цой", "Tsoi"),
+            ("Яценюк", "Yatsenyuk"),
+            ("Зеленский", "Zelensky"),
+            ("Ґудзь", "Gudz"),
+            // Ukrainian, Serbian, Kazakh, Tatar, Chechen, pre-reform.
+            ("Гіркін", "Hirkin"),
+            ("Милошевић", "Milosevic"),
+            ("Љубљана", "Ljubljana"),
+            ("Ђоковић", "Djokovic"),
+            ("Џеко", "Dzeko"),
+            ("Қазақстан", "Qazaqstan"),
+            ("Җәлил", "Jalil"),
+            ("Нохчӏийчоь", "Nohchiicho"),
+            ("Ѳеодоръ", "Feodor"),
+            // Pre-pass replacements follow the source letter case.
+            ("ШЕВЧЕНКО", "SHEVCHENKO"),
+            ("ЗЕЛЕНСКИЙ", "ZELENSKY"),
+            ("ЦОЙ", "TSOI"),
+            ("Ж. Ш.", "Zh. Sh."),
+        ];
+        check(&cases, false);
+        // Pre-pass keys are composed letters; decomposed input must still hit.
         let nfd = |s: &str| {
             DecomposingNormalizerBorrowed::new_nfd()
                 .normalize(s)
@@ -727,116 +698,60 @@ mod tests {
     }
 
     #[test]
-    fn maybe_ascii_prepass_case() {
-        assert_eq!(maybe_ascii("ШЕВЧЕНКО", false), "SHEVCHENKO");
-        assert_eq!(maybe_ascii("ЗЕЛЕНСКИЙ", false), "ZELENSKY");
-        assert_eq!(maybe_ascii("ЦОЙ", false), "TSOI");
-        assert_eq!(maybe_ascii("Ж. Ш.", false), "Zh. Sh.");
-        assert_eq!(maybe_ascii("ΜΠΑΛΤΑΣ", false), "BALTAS");
-    }
-
-    #[test]
-    fn maybe_ascii_greek() {
-        assert_eq!(maybe_ascii("Αθήνα", false), "Athina");
-        assert_eq!(maybe_ascii("Βασίλης", false), "Vasilis");
-        assert_eq!(maybe_ascii("Φίλιππος", false), "Filippos");
-        assert_eq!(maybe_ascii("Μπαλτάς", false), "Baltas");
-        assert_eq!(maybe_ascii("Λάμπρος", false), "Lambros");
-        assert_eq!(maybe_ascii("Ντόρα", false), "Dora");
-        assert_eq!(maybe_ascii("Γκίκας", false), "Gikas");
-        assert_eq!(maybe_ascii("Ευάγγελος", false), "Evangelos");
-    }
-
-    #[test]
-    fn maybe_ascii_armenian() {
-        assert_eq!(maybe_ascii("Միթչել", false), "Mitchel");
-        assert_eq!(maybe_ascii("Ղուկասյան", false), "Ghukasyan");
-        assert_eq!(maybe_ascii("Քոչարյան", false), "Kocharyan");
-        assert_eq!(maybe_ascii("Փաշինյան", false), "Pashinyan");
-    }
-
-    #[test]
-    fn maybe_ascii_georgian() {
-        assert_eq!(maybe_ascii("ნინო", false), "nino");
-        assert_eq!(maybe_ascii("კედელაშვილი", false), "kedelashvili");
-        assert_eq!(maybe_ascii("წერეთელი", false), "tsereteli");
-        assert_eq!(maybe_ascii("ჭავჭავაძე", false), "chavchavadze");
-        assert_eq!(maybe_ascii("ყიფიანი", false), "kipiani");
-        assert_eq!(maybe_ascii("ᲙᲔᲓᲔᲚᲐᲨᲕᲘᲚᲘ", false), "kedelashvili");
-    }
-
-    #[test]
-    fn maybe_ascii_hangul() {
+    fn maybe_ascii_other_admitted_scripts() {
+        let cases = [
+            ("Αθήνα", "Athina"),
+            ("Βασίλης", "Vasilis"),
+            ("Φίλιππος", "Filippos"),
+            ("Μπαλτάς", "Baltas"),
+            ("ΜΠΑΛΤΑΣ", "BALTAS"),
+            ("Λάμπρος", "Lambros"),
+            ("Ντόρα", "Dora"),
+            ("Γκίκας", "Gikas"),
+            ("Ευάγγελος", "Evangelos"),
+            ("Միթչել", "Mitchel"),
+            ("Ղուկասյան", "Ghukasyan"),
+            ("Քոչարյան", "Kocharyan"),
+            ("Փաշինյան", "Pashinyan"),
+            ("ნინო", "nino"),
+            ("კედელაშვილი", "kedelashvili"),
+            ("წერეთელი", "tsereteli"),
+            ("ჭავჭავაძე", "chavchavadze"),
+            ("ყიფიანი", "kipiani"),
+            // Mtavruli capitals fold to Mkhedruli.
+            ("ᲙᲔᲓᲔᲚᲐᲨᲕᲘᲚᲘ", "kedelashvili"),
+        ];
+        check(&cases, false);
         let out = maybe_ascii("김민석", false);
         assert!(out.is_ascii(), "{out}");
-    }
-
-    // --- maybe_ascii: non-admitted scripts ---
-
-    #[test]
-    fn maybe_ascii_keeps_non_latinizable_when_drop_false() {
-        assert_eq!(maybe_ascii("中国", false), "中国");
-        assert_eq!(maybe_ascii("日本", false), "日本");
-        assert_eq!(maybe_ascii("بشار", false), "بشار");
-        assert_eq!(maybe_ascii("สวัสดี", false), "สวัสดี");
-    }
-
-    #[test]
-    fn maybe_ascii_drops_non_latinizable_when_drop_true() {
-        assert_eq!(maybe_ascii("中国", true), "");
-        assert_eq!(maybe_ascii("日本", true), "");
-        assert_eq!(maybe_ascii("بشار", true), "");
-    }
-
-    // --- maybe_ascii: mixed-script cases ---
-
-    #[test]
-    fn maybe_ascii_mixed_latin_cyrillic() {
-        // Latin + Cyrillic — both admitted, transliterates fully
         let out = maybe_ascii("Hello мир", false);
         assert!(out.is_ascii(), "{out}");
         assert!(out.starts_with("Hello "), "{out}");
     }
 
     #[test]
-    fn maybe_ascii_mixed_with_rejected_script() {
-        // Latin + Han — Han rejects, whole string kept/dropped per flag
-        assert_eq!(maybe_ascii("Tokyo東京", false), "Tokyo東京");
-        assert_eq!(maybe_ascii("Tokyo東京", true), "");
+    fn maybe_ascii_non_admitted_kept_or_dropped() {
+        // Any non-admitted script rejects the whole string.
+        let texts = ["中国", "日本", "بشار", "สวัสดี", "Tokyo東京"];
+        for text in texts {
+            assert_eq!(maybe_ascii(text, false), text, "{text:?}");
+            assert_eq!(maybe_ascii(text, true), "", "{text:?}");
+        }
     }
 
     #[test]
-    fn maybe_ascii_vacuous_passthrough() {
-        // text_scripts empty → should_ascii true → ASCII fast-path
-        // already handled these, but verify the whole chain.
-        assert_eq!(maybe_ascii("2024-12-31", false), "2024-12-31");
-        assert_eq!(maybe_ascii("!@#", false), "!@#");
+    fn maybe_ascii_cache_serves_both_drop_modes() {
+        // Repeated calls hit the cache; one cached verdict serves both
+        // drop modes without leaking the other mode's output.
+        assert_eq!(
+            maybe_ascii("Владимир", false),
+            maybe_ascii("Владимир", false)
+        );
+        for _ in 0..2 {
+            assert_eq!(maybe_ascii("中国", false), "中国");
+            assert_eq!(maybe_ascii("中国", true), "");
+        }
     }
-
-    // --- caching sanity ---
-
-    #[test]
-    fn maybe_ascii_cache_roundtrip_consistent() {
-        // Same input called twice should produce identical output,
-        // even though the second call hits the cache.
-        let first = maybe_ascii("Владимир", false);
-        let second = maybe_ascii("Владимир", false);
-        assert_eq!(first, second);
-    }
-
-    #[test]
-    fn maybe_ascii_drop_variants_share_cache_entry() {
-        // Both drop modes are served from one cached not-admitted
-        // verdict; the flag is applied at return time and must not
-        // leak the other mode's output.
-        assert_eq!(maybe_ascii("中国", false), "中国");
-        assert_eq!(maybe_ascii("中国", true), "");
-        // Call again to exercise cached code paths.
-        assert_eq!(maybe_ascii("中国", false), "中国");
-        assert_eq!(maybe_ascii("中国", true), "");
-    }
-
-    // --- Latin-script round-trip coverage ---
 
     #[test]
     fn maybe_ascii_latin_roundtrip() {
