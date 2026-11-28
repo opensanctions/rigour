@@ -42,7 +42,7 @@ def test_org_imo():
 
 
 def test_imo_extraction_selection():
-    # A stray short number must not shadow the real IMO (issue #249).
+    # A stray short number must not shadow the real IMO. Regression: #249.
     assert IMO.normalize("Flag 12, IMO 9289518") == "IMO9289518"
     # Fall-through: the first 7-digit run has a bad checksum, the second wins.
     assert IMO.normalize("9289519 / 9126819") == "IMO9126819"
