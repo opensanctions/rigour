@@ -1,5 +1,13 @@
+import pytest
+
 from rigour.names.part import NamePart
 from rigour.names.tag import NamePartTag
+
+UNSET = NamePartTag.UNSET
+GIVEN = NamePartTag.GIVEN
+FAMILY = NamePartTag.FAMILY
+LEGAL = NamePartTag.LEGAL
+STOP = NamePartTag.STOP
 
 
 def test_name_part():
@@ -46,7 +54,7 @@ def test_name_part():
 
 
 def test_name_part_empty():
-    # Should never exist
+    # Tokenisation never produces an empty part; the fields still hold.
     empty = NamePart("", 0)
     assert empty.ascii is None
     assert empty.comparable == ""
@@ -100,87 +108,30 @@ def test_name_part_numeric():
     assert name.metaphone is None
 
 
-def test_name_part_sort():
-    john = NamePart("john", 0)
-    steven = NamePart("steven", 0, NamePartTag.GIVEN)
-    stevens = NamePart("stevens", 0, NamePartTag.FAMILY)
-    sorted = NamePart.tag_sort([stevens, steven, john])
-    assert sorted == [steven, john, stevens]
-
-    smith = NamePart("smith", 0)
-    assert NamePart.tag_sort([smith, john]) == [smith, john]
-    assert NamePart.tag_sort([john, smith]) == [john, smith]
-
-
-def name_part_sort_company():
-    parts = [
-        NamePart("llc", 0, NamePartTag.LEGAL),
-        NamePart("orion", 1, NamePartTag.UNSET),
-    ]
-    sorted_parts = NamePart.tag_sort(parts)
-    assert len(sorted_parts) == 2
-    assert sorted_parts[0].form == "orion"
-    assert sorted_parts[1].form == "llc"
-    parts = [
-        NamePart("orion", 0, NamePartTag.UNSET),
-        NamePart("llc", 1, NamePartTag.LEGAL),
-    ]
-    sorted_parts = NamePart.tag_sort(parts)
-    assert len(sorted_parts) == 2
-    assert sorted_parts[0].form == "orion"
-    assert sorted_parts[1].form == "llc"
-
-
-def test_name_part_sort_stable():
-    parts = [
-        NamePart("a", 0, NamePartTag.UNSET),
-        NamePart("c", 1, NamePartTag.UNSET),
-        NamePart("x", 1, NamePartTag.UNSET),
-    ]
-    sorted_parts = NamePart.tag_sort(parts)
-    assert len(sorted_parts) == 3
-    assert sorted_parts[0].form == "a"
-    assert sorted_parts[1].form == "c"
-    assert sorted_parts[2].form == "x"
-    parts = [
-        NamePart("x", 0, NamePartTag.UNSET),
-        NamePart("c", 1, NamePartTag.UNSET),
-        NamePart("a", 1, NamePartTag.UNSET),
-    ]
-    sorted_parts = NamePart.tag_sort(parts)
-    assert len(sorted_parts) == 3
-    assert sorted_parts[0].form == "x"
-    assert sorted_parts[1].form == "c"
-    assert sorted_parts[2].form == "a"
-
-
-def test_name_part_sort_stop_anchored():
-    # STOP-tagged parts (Dutch tussenvoegsels and similar particles)
-    # must keep their original index — they carry positional info
-    # that downstream alignment relies on. Tag-sorting them to the
-    # end would break token-merge cases like
-    # `vanderbilt` ↔ `[van, der, bilt]`.
-    van = NamePart("van", 0, NamePartTag.UNSET)
-    der = NamePart("der", 1, NamePartTag.STOP)
-    bilt = NamePart("bilt", 2, NamePartTag.UNSET)
-    assert NamePart.tag_sort([van, der, bilt]) == [van, der, bilt]
-
-
-def test_name_part_sort_stop_with_non_stop_reordering():
-    # Non-STOP parts get sorted around the STOP anchors. STOP stays
-    # where it was; the non-STOP slots get filled with the
-    # tag-order-sorted remainder.
-    family = NamePart("family", 0, NamePartTag.FAMILY)
-    der = NamePart("der", 1, NamePartTag.STOP)
-    given = NamePart("given", 2, NamePartTag.GIVEN)
-    # GIVEN sorts before FAMILY; STOP stays in the middle slot.
-    assert NamePart.tag_sort([family, der, given]) == [given, der, family]
-
-
-def test_name_part_sort_only_stops():
-    # Edge case: a sequence of only-STOP parts should round-trip
-    # unchanged (no non-STOPs to interleave around).
-    of = NamePart("of", 0, NamePartTag.STOP)
-    the = NamePart("the", 1, NamePartTag.STOP)
-    assert NamePart.tag_sort([of, the]) == [of, the]
-    assert NamePart.tag_sort([the, of]) == [the, of]
+@pytest.mark.parametrize(
+    "parts, expected",
+    [
+        # GIVEN sorts before UNSET, which sorts before FAMILY.
+        ([("stevens", 0, FAMILY), ("steven", 0, GIVEN), ("john", 0, UNSET)], [1, 2, 0]),
+        # LEGAL sorts last.
+        ([("llc", 0, LEGAL), ("orion", 1, UNSET)], [1, 0]),
+        ([("orion", 0, UNSET), ("llc", 1, LEGAL)], [0, 1]),
+        # The sort is stable within a tag.
+        ([("smith", 0, UNSET), ("john", 0, UNSET)], [0, 1]),
+        ([("john", 0, UNSET), ("smith", 0, UNSET)], [0, 1]),
+        ([("a", 0, UNSET), ("c", 1, UNSET), ("x", 1, UNSET)], [0, 1, 2]),
+        ([("x", 0, UNSET), ("c", 1, UNSET), ("a", 1, UNSET)], [0, 1, 2]),
+        # STOP particles keep their slot: downstream alignment relies on
+        # their position (`vanderbilt` vs `[van, der, bilt]`), and the
+        # other parts are sorted around them.
+        ([("van", 0, UNSET), ("der", 1, STOP), ("bilt", 2, UNSET)], [0, 1, 2]),
+        ([("family", 0, FAMILY), ("der", 1, STOP), ("given", 2, GIVEN)], [2, 1, 0]),
+        ([("of", 0, STOP), ("the", 1, STOP)], [0, 1]),
+        ([("the", 1, STOP), ("of", 0, STOP)], [0, 1]),
+    ],
+)
+def test_name_part_tag_sort(
+    parts: list[tuple[str, int, NamePartTag]], expected: list[int]
+) -> None:
+    objs = [NamePart(form, index, tag) for form, index, tag in parts]
+    assert NamePart.tag_sort(objs) == [objs[i] for i in expected]

@@ -178,43 +178,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn intern_returns_same_arc_for_equal_inputs() {
+    fn intern_shares_arcs_by_value() {
         let a = intern("foo");
-        let b = intern("foo");
-        assert!(
-            Arc::ptr_eq(&a, &b),
-            "interner must return the same Arc for equal inputs"
-        );
-    }
-
-    #[test]
-    fn intern_distinct_inputs_give_distinct_arcs() {
-        let a = intern("foo");
+        assert!(Arc::ptr_eq(&a, &intern("foo")));
         let b = intern("bar");
         assert!(!Arc::ptr_eq(&a, &b));
         assert_ne!(a.as_ref(), b.as_ref());
     }
 
     #[test]
-    fn symbols_equal_by_category_and_id() {
+    fn symbols_compare_by_category_and_id() {
         let a = Symbol::from_str(SymbolCategory::ORG_CLASS, "LLC");
         let b = Symbol::from_str(SymbolCategory::ORG_CLASS, "LLC");
         assert_eq!(a, b);
         assert!(Arc::ptr_eq(&a.id, &b.id));
-    }
-
-    #[test]
-    fn symbols_differ_by_category() {
-        let a = Symbol::from_str(SymbolCategory::ORG_CLASS, "LLC");
-        let b = Symbol::from_str(SymbolCategory::SYMBOL, "LLC");
-        assert_ne!(a, b);
-    }
-
-    #[test]
-    fn symbols_differ_by_id() {
-        let a = Symbol::from_str(SymbolCategory::ORG_CLASS, "LLC");
-        let b = Symbol::from_str(SymbolCategory::ORG_CLASS, "JSC");
-        assert_ne!(a, b);
+        assert_ne!(a, Symbol::from_str(SymbolCategory::SYMBOL, "LLC"));
+        assert_ne!(a, Symbol::from_str(SymbolCategory::ORG_CLASS, "JSC"));
     }
 
     #[test]
@@ -226,21 +205,17 @@ mod tests {
     }
 
     #[test]
-    fn int_and_str_constructors_converge() {
-        let a = Symbol::from_u32(SymbolCategory::NUMERIC, 5);
-        let b = Symbol::from_str(SymbolCategory::NUMERIC, "5");
-        let c = Symbol::from_i64(SymbolCategory::NUMERIC, 5);
-        assert_eq!(a, b);
-        assert_eq!(a, c);
-    }
-
-    #[test]
-    fn from_i64_preserves_wide_values() {
+    fn numeric_ids_are_decimal_strings() {
+        let five = Symbol::from_str(SymbolCategory::NUMERIC, "5");
+        assert_eq!(Symbol::from_u32(SymbolCategory::NUMERIC, 5), five);
+        assert_eq!(Symbol::from_i64(SymbolCategory::NUMERIC, 5), five);
         // Truncating to u32 would collide distinct registry numbers.
-        let a = Symbol::from_i64(SymbolCategory::NUMERIC, 5077746887312);
-        assert_eq!(a.id.as_ref(), "5077746887312");
-        let b = Symbol::from_str(SymbolCategory::NUMERIC, "5077746887312");
-        assert_eq!(a, b);
+        let wide = Symbol::from_i64(SymbolCategory::NUMERIC, 5077746887312);
+        assert_eq!(wide.id.as_ref(), "5077746887312");
+        assert_eq!(
+            wide,
+            Symbol::from_str(SymbolCategory::NUMERIC, "5077746887312")
+        );
     }
 
     #[test]

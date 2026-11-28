@@ -206,110 +206,65 @@ fn decode_is_word(utf8: &[u8]) -> bool {
 mod tests {
     use super::*;
 
-    fn build<'a>(entries: &[(&'a str, &'a str)]) -> Needles<String> {
-        Needles::build(entries.iter().map(|(k, v)| (k.to_string(), v.to_string())))
-    }
-
-    fn match_spans(n: &Needles<String>, text: &str) -> Vec<(usize, usize, String)> {
-        n.find_iter(text)
-            .into_iter()
-            .map(|m| (m.start, m.end, m.payload.clone()))
-            .collect()
-    }
+    type Expected = &'static [(usize, usize, &'static str)];
+    type Case = (
+        &'static [(&'static str, &'static str)],
+        &'static str,
+        Expected,
+    );
 
     #[test]
-    fn basic_word_edged_match() {
-        let n = build(&[("llc", "LLC"), ("inc", "INC")]);
-        assert_eq!(
-            match_spans(&n, "acme llc holdings"),
-            vec![(5, 8, "LLC".into())]
-        );
-    }
-
-    #[test]
-    fn respects_word_boundary_inside_word() {
-        // 'llc' appears inside 'bellcorp' — must not match.
-        let n = build(&[("llc", "LLC")]);
-        assert_eq!(match_spans(&n, "bellcorp holdings"), vec![]);
-    }
-
-    #[test]
-    fn trailing_punct_at_eos() {
-        // Alias ends in '.', match at end-of-string — boundary check
-        // passes because EOS-edge is treated as \W.
-        let n = build(&[("inc.", "INC")]);
-        assert_eq!(match_spans(&n, "apple inc."), vec![(6, 10, "INC".into())]);
-    }
-
-    #[test]
-    fn trailing_punct_followed_by_word_char_fails() {
-        // Alias "inc." followed by \w should NOT match — Python's
-        // (?!\w) semantics.
-        let n = build(&[("inc.", "INC")]);
-        assert_eq!(match_spans(&n, "apple inc.x"), vec![]);
-    }
-
-    #[test]
-    fn leading_punct_after_word_char_fails() {
-        // Alias "-gmbh" inside a word ("foo-gmbh") — preceding \w
-        // must fail the (?<!\w) check.
-        let n = build(&[("-gmbh", "GMBH")]);
-        assert_eq!(match_spans(&n, "foo-gmbh"), vec![]);
-    }
-
-    #[test]
-    fn leading_punct_after_non_word_passes() {
-        // Alias "-gmbh" after a space is fine.
-        let n = build(&[("-gmbh", "GMBH")]);
-        assert_eq!(match_spans(&n, "foo -gmbh"), vec![(4, 9, "GMBH".into())]);
-    }
-
-    #[test]
-    fn leftmost_longest_prefers_longer_alias() {
-        // Both "llc" and "llc holdings" could match at position 5;
-        // the longer one wins.
-        let n = build(&[("llc", "LLC"), ("llc holdings", "LLCH")]);
-        assert_eq!(
-            match_spans(&n, "acme llc holdings"),
-            vec![(5, 17, "LLCH".into())]
-        );
-    }
-
-    #[test]
-    fn pathological_shorter_saves_longer_fails() {
-        // The case motivating the overlapping+greedy design:
-        // "public limited co.foo" — the long alias fails boundary
-        // (followed by \w), but the short alias at the same start
-        // position passes. Must surface the shorter one.
-        let n = build(&[("public limited co.", "PLC_DOT"), ("public limited", "PL")]);
-        assert_eq!(
-            match_spans(&n, "public limited co.foo"),
-            vec![(0, 14, "PL".into())]
-        );
-    }
-
-    #[test]
-    fn empty_needle_ignored() {
-        let n = build(&[("", "EMPTY"), ("llc", "LLC")]);
-        assert_eq!(match_spans(&n, "acme llc"), vec![(5, 8, "LLC".into())]);
-    }
-
-    #[test]
-    fn dedup_last_wins() {
-        // Two entries with the same key — second payload wins,
-        // matching Python dict.update semantics.
-        let n = build(&[("llc", "FIRST"), ("llc", "SECOND")]);
-        assert_eq!(match_spans(&n, "acme llc"), vec![(5, 8, "SECOND".into())]);
-    }
-
-    #[test]
-    fn unicode_boundary_works() {
-        // Non-ASCII word chars: Chinese characters are \w. A match
-        // adjacent to them should fail the boundary check.
-        let n = build(&[("co", "CO")]);
-        // "公co司" — 'co' inside two CJK word chars — boundary fails.
-        assert_eq!(match_spans(&n, "公co司"), vec![]);
-        // "co" alone at EOS — passes.
-        assert_eq!(match_spans(&n, "公 co"), vec![(4, 6, "CO".into())]);
+    fn find_iter_cases() {
+        let cases: [Case; 13] = [
+            (
+                &[("llc", "LLC"), ("inc", "INC")],
+                "acme llc holdings",
+                &[(5, 8, "LLC")],
+            ),
+            (&[("llc", "LLC")], "bellcorp holdings", &[]),
+            // Punctuation at a needle edge: the string edge counts as \W,
+            // a following or preceding \w char does not.
+            (&[("inc.", "INC")], "apple inc.", &[(6, 10, "INC")]),
+            (&[("inc.", "INC")], "apple inc.x", &[]),
+            (&[("-gmbh", "GMBH")], "foo-gmbh", &[]),
+            (&[("-gmbh", "GMBH")], "foo -gmbh", &[(4, 9, "GMBH")]),
+            (
+                &[("llc", "LLC"), ("llc holdings", "LLCH")],
+                "acme llc holdings",
+                &[(5, 17, "LLCH")],
+            ),
+            // The longer alias fails the boundary check; the shorter one
+            // at the same start must still surface.
+            (
+                &[("public limited co.", "PLC_DOT"), ("public limited", "PL")],
+                "public limited co.foo",
+                &[(0, 14, "PL")],
+            ),
+            (
+                &[("", "EMPTY"), ("llc", "LLC")],
+                "acme llc",
+                &[(5, 8, "LLC")],
+            ),
+            // Duplicate needles: last wins, like `dict.update`.
+            (
+                &[("llc", "FIRST"), ("llc", "SECOND")],
+                "acme llc",
+                &[(5, 8, "SECOND")],
+            ),
+            // CJK characters are word chars.
+            (&[("co", "CO")], "公co司", &[]),
+            (&[("co", "CO")], "公 co", &[(4, 6, "CO")]),
+            (&[("co", "CO")], "", &[]),
+        ];
+        for (entries, text, expected) in cases {
+            let needles =
+                Needles::build(entries.iter().map(|(k, v)| (k.to_string(), v.to_string())));
+            let got: Vec<(usize, usize, &str)> = needles
+                .find_iter(text)
+                .into_iter()
+                .map(|m| (m.start, m.end, m.payload.as_str()))
+                .collect();
+            assert_eq!(got, expected, "{text:?} {entries:?}");
+        }
     }
 }

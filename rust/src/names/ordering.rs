@@ -330,17 +330,9 @@ mod tests {
     }
 
     #[test]
-    fn score_equal_strings_is_one() {
+    fn score_applies_floor() {
         assert_eq!(score("john", 4, "john", 4), 1.0);
-    }
-
-    #[test]
-    fn score_below_floor_is_zero() {
         assert_eq!(score("john", 4, "xyz", 3), 0.0);
-    }
-
-    #[test]
-    fn score_close_match_is_high() {
         let s = score("doe", 3, "dow", 3);
         assert!((s - 2.0 / 3.0).abs() < 1e-9, "got {s}");
     }

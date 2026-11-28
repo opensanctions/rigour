@@ -1,13 +1,7 @@
-// Metaphone and Soundex wrappers around the `rphonetic` crate (a pure-Rust port
-// of Apache commons-codec's phonetic algorithms). Chosen over vendoring the
-// jellyfish Rust source because rphonetic is actively maintained and the
-// algorithmic outputs are the stated interest, not source lineage.
-//
-// Parity note: rphonetic's output may differ from the Python `jellyfish`
-// package on edge cases (H/W handling in Soundex, silent letters / GH / CIA /
-// SCH in Metaphone). We configure Metaphone with a large max_code_len to avoid
-// rphonetic's default 4-char truncation, but any remaining divergences are
-// accepted as a consequence of the implementation swap.
+// Metaphone and Soundex wrappers around the `rphonetic` crate. Output can
+// differ from the Python `jellyfish` package on edge cases (H/W handling in
+// Soundex; silent letters, GH, CIA, SCH in Metaphone). Metaphone gets a large
+// max_code_len to avoid rphonetic's default 4-char truncation.
 
 use rphonetic::{Encoder, Metaphone, Soundex};
 
@@ -43,28 +37,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn metaphone_basic() {
-        assert_eq!(metaphone(""), "");
-        assert_eq!(metaphone("Robert"), "RBRT");
-        assert_eq!(metaphone("Philadelphia"), "FLTLF");
-    }
-
-    #[test]
-    fn soundex_basic() {
-        assert_eq!(soundex(""), "");
-        assert_eq!(soundex("Robert"), "R163");
-        assert_eq!(soundex("Ashcraft"), "A261");
+    fn phonetic_codes() {
+        let cases = [
+            ("", "", ""),
+            ("Robert", "RBRT", "R163"),
+            ("Philadelphia", "FLTLF", "P434"),
+            ("Ashcraft", "AXKRFT", "A261"),
+        ];
+        for (input, meta, sndx) in cases {
+            assert_eq!(metaphone(input), meta, "{input:?}");
+            assert_eq!(soundex(input), sndx, "{input:?}");
+        }
     }
 
     #[test]
     fn non_ascii_is_safe() {
-        // rphonetic panics on char-boundary violations for inputs
-        // containing multi-byte chars (e.g. Latin extended `ĸ` in
-        // `alaĸsandravic`). Both wrappers must short-circuit before
-        // handing such input through.
-        assert_eq!(metaphone("ALAĸSANDRAVIC"), "");
-        assert_eq!(metaphone("müller"), "");
-        assert_eq!(soundex("ALAĸSANDRAVIC"), "");
-        assert_eq!(soundex("müller"), "");
+        // rphonetic panics on multi-byte chars; both wrappers return "".
+        for input in ["ALAĸSANDRAVIC", "müller"] {
+            assert_eq!(metaphone(input), "", "{input:?}");
+            assert_eq!(soundex(input), "", "{input:?}");
+        }
     }
 }

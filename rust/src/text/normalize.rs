@@ -1,5 +1,4 @@
-// Flag-based text normalization. Replaces the `normalizer: Callable[[Optional[str]], Optional[str]]`
-// callback pattern that rigour inherited from the normality library.
+// Flag-based text normalization.
 //
 // `normalize(text, flags, cleanup)` runs the requested steps in a fixed
 // pipeline order independent of bit order:
@@ -16,8 +15,8 @@
 // Transliteration is NOT part of this pipeline — rigour's public
 // surface is `text::translit::maybe_ascii` (narrow, opportunistic).
 //
-// Empty output → None, matching the Optional[str] contract of the legacy
-// Python normalizers.
+// Empty output → None, matching the `Optional[str]` contract of the
+// Python `Normalizer` type.
 
 use bitflags::bitflags;
 use icu::casemap::CaseMapper;
@@ -38,8 +37,7 @@ bitflags! {
         const NFKC          = 1 << 4;
         const NFKD          = 1 << 5;
         // Runs tokenize_name on the intermediate string and rejoins the
-        // tokens with a single ASCII space. Supersedes the legacy
-        // `normalize_name` composition (casefold + tokenize + ' '.join).
+        // tokens with a single ASCII space.
         const NAME          = 1 << 6;
         // Like NAME, but tokenizes with tokenize_address — the
         // address-specific category table. Mutually exclusive with
@@ -246,388 +244,197 @@ pub fn normalize(text: &str, flags: Normalize, cleanup: Cleanup) -> Option<Strin
 mod tests {
     use super::*;
 
-    // --- individual flags ---
+    type Case = (&'static str, Normalize, Cleanup, Option<&'static str>);
+
+    fn check(cases: &[Case]) {
+        for (input, flags, cleanup, expected) in cases {
+            assert_eq!(
+                normalize(input, *flags, *cleanup).as_deref(),
+                *expected,
+                "{input:?} {flags:?} {cleanup:?}"
+            );
+        }
+    }
+
+    const NOOP: Cleanup = Cleanup::Noop;
+    const SQUASH: Normalize = Normalize::SQUASH_SPACES;
 
     #[test]
-    fn strip_only() {
-        assert_eq!(
-            normalize("  hi  ", Normalize::STRIP, Cleanup::Noop),
-            Some("hi".to_string())
-        );
-        assert_eq!(
-            normalize("hi", Normalize::STRIP, Cleanup::Noop),
-            Some("hi".to_string())
-        );
-        assert_eq!(normalize("   ", Normalize::STRIP, Cleanup::Noop), None);
-        assert_eq!(normalize("", Normalize::STRIP, Cleanup::Noop), None);
+    fn strip_and_casefold() {
+        let fold = Normalize::CASEFOLD;
+        check(&[
+            ("  hi  ", Normalize::STRIP, NOOP, Some("hi")),
+            ("hi", Normalize::STRIP, NOOP, Some("hi")),
+            ("   ", Normalize::STRIP, NOOP, None),
+            ("", Normalize::STRIP, NOOP, None),
+            ("HELLO", fold, NOOP, Some("hello")),
+            ("Straße", fold, NOOP, Some("strasse")),
+            // Full casefold, not lowercase: "ß".lower() would stay "ß".
+            ("ß", fold, NOOP, Some("ss")),
+        ]);
     }
 
     #[test]
-    fn casefold_basic() {
-        assert_eq!(
-            normalize("HELLO", Normalize::CASEFOLD, Cleanup::Noop),
-            Some("hello".to_string())
-        );
-        assert_eq!(
-            normalize("Straße", Normalize::CASEFOLD, Cleanup::Noop),
-            Some("strasse".to_string())
-        );
-    }
-
-    #[test]
-    fn casefold_differs_from_lowercase() {
-        // Python: "ß".casefold() == "ss"; "ß".lower() == "ß".
-        // Our CASEFOLD matches casefold().
-        assert_eq!(
-            normalize("ß", Normalize::CASEFOLD, Cleanup::Noop),
-            Some("ss".to_string())
-        );
-    }
-
-    #[test]
-    fn squash_spaces_only() {
-        assert_eq!(
-            normalize("a   b\t c", Normalize::SQUASH_SPACES, Cleanup::Noop),
-            Some("a b c".to_string())
-        );
-        assert_eq!(
-            normalize("  hi  ", Normalize::SQUASH_SPACES, Cleanup::Noop),
-            Some("hi".to_string())
-        );
-    }
-
-    // --- squash_spaces — Unicode whitespace coverage ---
-    //
-    // char::is_whitespace follows the Unicode White_Space property.
-    // These tests pin the coverage and surface any surprises.
-
-    fn squash(input: &str) -> Option<String> {
-        normalize(input, Normalize::SQUASH_SPACES, Cleanup::Noop)
-    }
-
-    #[test]
-    fn squash_ascii_whitespace() {
-        // U+0020 space, U+0009 tab, U+000A LF, U+000D CR, U+000B VT, U+000C FF
-        assert_eq!(squash("a\tb"), Some("a b".to_string()));
-        assert_eq!(squash("a\nb"), Some("a b".to_string()));
-        assert_eq!(squash("a\rb"), Some("a b".to_string()));
-        assert_eq!(squash("a\u{000B}b"), Some("a b".to_string()));
-        assert_eq!(squash("a\u{000C}b"), Some("a b".to_string()));
-        // Mixed run
-        assert_eq!(squash("a \t\r\n b"), Some("a b".to_string()));
-    }
-
-    #[test]
-    fn squash_non_breaking_space() {
-        // U+00A0 non-breaking space — would survive naive `trim()` on
-        // whitespace-stripping implementations that only look at ASCII.
-        assert_eq!(squash("a\u{00A0}b"), Some("a b".to_string()));
-        assert_eq!(squash("\u{00A0}hello\u{00A0}"), Some("hello".to_string()));
-    }
-
-    #[test]
-    fn squash_narrow_nbsp() {
-        // U+202F narrow no-break space — used in French typography and
-        // between digits in some locales.
-        assert_eq!(squash("a\u{202F}b"), Some("a b".to_string()));
-    }
-
-    #[test]
-    fn squash_ideographic_space() {
-        // U+3000 ideographic space — the CJK full-width space.
-        assert_eq!(squash("中\u{3000}文"), Some("中 文".to_string()));
-    }
-
-    #[test]
-    fn squash_line_paragraph_separators() {
-        // U+2028 line separator, U+2029 paragraph separator
-        assert_eq!(squash("a\u{2028}b"), Some("a b".to_string()));
-        assert_eq!(squash("a\u{2029}b"), Some("a b".to_string()));
-    }
-
-    #[test]
-    fn squash_mixed_unicode_whitespace() {
-        // Mix several kinds in one run; still collapses to one ASCII space.
-        let input = "foo\u{00A0}\t\u{2003}\u{3000}bar";
-        assert_eq!(squash(input), Some("foo bar".to_string()));
+    fn squash_collapses_all_whitespace() {
+        check(&[
+            ("a   b\t c", SQUASH, NOOP, Some("a b c")),
+            ("  hi  ", SQUASH, NOOP, Some("hi")),
+            ("a\tb", SQUASH, NOOP, Some("a b")),
+            ("a\nb", SQUASH, NOOP, Some("a b")),
+            ("a\rb", SQUASH, NOOP, Some("a b")),
+            ("a\u{000B}b", SQUASH, NOOP, Some("a b")),
+            ("a\u{000C}b", SQUASH, NOOP, Some("a b")),
+            ("a \t\r\n b", SQUASH, NOOP, Some("a b")),
+            ("a\u{00A0}b", SQUASH, NOOP, Some("a b")),
+            ("\u{00A0}hello\u{00A0}", SQUASH, NOOP, Some("hello")),
+            ("a\u{202F}b", SQUASH, NOOP, Some("a b")),
+            ("中\u{3000}文", SQUASH, NOOP, Some("中 文")),
+            ("a\u{2028}b", SQUASH, NOOP, Some("a b")),
+            ("a\u{2029}b", SQUASH, NOOP, Some("a b")),
+            (
+                "foo\u{00A0}\t\u{2003}\u{3000}bar",
+                SQUASH,
+                NOOP,
+                Some("foo bar"),
+            ),
+            // U+001C..=U+001F are whitespace to Python `str.split()`,
+            // though not to Unicode White_Space; we side with Python.
+            ("a\u{1C}b", SQUASH, NOOP, Some("a b")),
+            ("a \u{1D}\u{1E}\u{1F} b", SQUASH, NOOP, Some("a b")),
+            ("\u{1C}\u{1F}", SQUASH, NOOP, None),
+            ("   ", SQUASH, NOOP, None),
+            ("\t\n\r", SQUASH, NOOP, None),
+            ("\u{00A0}\u{3000}\u{2028}", SQUASH, NOOP, None),
+            ("", Normalize::CASEFOLD | SQUASH, NOOP, None),
+        ]);
     }
 
     #[test]
     fn squash_deletes_invisible_format_chars() {
-        // Zero-width space / non-joiner / joiner, BOM, soft hyphen,
-        // word joiner, invisible math operators: deleted outright —
-        // "Gm\u{00AD}bH" pasted from a PDF must match "GmbH".
-        assert_eq!(squash("a\u{200B}b"), Some("ab".to_string()));
-        assert_eq!(squash("a\u{200C}b"), Some("ab".to_string()));
-        assert_eq!(squash("a\u{200D}b"), Some("ab".to_string()));
-        assert_eq!(squash("\u{FEFF}hello"), Some("hello".to_string()));
-        assert_eq!(squash("Gm\u{00AD}bH"), Some("GmbH".to_string()));
-        assert_eq!(squash("a\u{2060}b\u{2064}c"), Some("abc".to_string()));
+        // Copy/paste residue: "Gm\u{00AD}bH" from a PDF must match "GmbH".
+        check(&[
+            ("a\u{200B}b", SQUASH, NOOP, Some("ab")),
+            ("a\u{200C}b", SQUASH, NOOP, Some("ab")),
+            ("a\u{200D}b", SQUASH, NOOP, Some("ab")),
+            ("\u{FEFF}hello", SQUASH, NOOP, Some("hello")),
+            ("Gm\u{00AD}bH", SQUASH, NOOP, Some("GmbH")),
+            ("a\u{2060}b\u{2064}c", SQUASH, NOOP, Some("abc")),
+            // Inside a whitespace run they neither add a space nor block
+            // the collapse.
+            ("a \u{200B} b", SQUASH, NOOP, Some("a b")),
+            ("ab\u{00AD}", SQUASH, NOOP, Some("ab")),
+            ("\u{200B}\u{FEFF}", SQUASH, NOOP, None),
+        ]);
     }
 
     #[test]
-    fn squash_deleted_chars_do_not_break_space_collapsing() {
-        // A format char inside a whitespace run must not produce a
-        // second space or block the collapse.
-        assert_eq!(squash("a \u{200B} b"), Some("a b".to_string()));
-        assert_eq!(squash("ab\u{00AD}"), Some("ab".to_string()));
-        assert_eq!(squash("\u{200B}\u{FEFF}"), None);
-    }
-
-    #[test]
-    fn squash_information_separators_collapse_like_whitespace() {
-        // U+001C-001F: Python str.split() / \s+ treat these as
-        // whitespace; Unicode White_Space does not. We side with Python.
-        assert_eq!(squash("a\u{1C}b"), Some("a b".to_string()));
-        assert_eq!(squash("a \u{1D}\u{1E}\u{1F} b"), Some("a b".to_string()));
-        assert_eq!(squash("\u{1C}\u{1F}"), None);
-    }
-
-    #[test]
-    fn squash_only_whitespace_becomes_none() {
-        // Empty after squash → None
-        assert_eq!(squash("   "), None);
-        assert_eq!(squash("\t\n\r"), None);
-        assert_eq!(squash("\u{00A0}\u{3000}\u{2028}"), None);
-    }
-
-    #[test]
-    fn squash_normalises_output_to_ascii_space() {
-        // Any whitespace in the input becomes ASCII U+0020 in the output.
-        let out = squash("a\u{00A0}b\u{3000}c").unwrap();
+    fn squash_output_whitespace_is_ascii_space() {
+        let out = normalize("a\u{00A0}b\u{3000}c", SQUASH, NOOP).unwrap();
         assert_eq!(out, "a b c");
-        // Confirm the output whitespace is specifically U+0020
         assert!(out.chars().filter(|c| c.is_whitespace()).all(|c| c == ' '));
     }
 
     #[test]
-    fn nfc_recompose() {
-        // "e" + U+0301 (combining acute) → "é" under NFC
-        let decomposed = "e\u{0301}";
-        let out = normalize(decomposed, Normalize::NFC, Cleanup::Noop).unwrap();
-        assert_eq!(out, "é");
+    fn unicode_normal_forms() {
+        check(&[
+            ("e\u{0301}", Normalize::NFC, NOOP, Some("é")),
+            ("é", Normalize::NFKD, NOOP, Some("e\u{0301}")),
+        ]);
     }
 
     #[test]
-    fn nfkd_decompose() {
-        // "é" → "e" + U+0301 under NFKD
-        let out = normalize("é", Normalize::NFKD, Cleanup::Noop).unwrap();
-        assert_eq!(out, "e\u{0301}");
-    }
-
-    // --- cleanup variants ---
-
-    #[test]
-    fn cleanup_noop_keeps_everything() {
-        assert_eq!(
-            normalize("hello, world!", Normalize::empty(), Cleanup::Noop),
-            Some("hello, world!".to_string())
-        );
-    }
-
-    #[test]
-    fn cleanup_strong_punctuation_to_whitespace() {
-        // "hello,world" → "hello world" (comma → WS, then squash)
-        assert_eq!(
-            normalize("hello,world", Normalize::SQUASH_SPACES, Cleanup::Strong),
-            Some("hello world".to_string())
-        );
+    fn cleanup_profiles() {
+        let none = Normalize::empty();
+        check(&[
+            ("hello, world!", none, NOOP, Some("hello, world!")),
+            ("hello,world", SQUASH, Cleanup::Strong, Some("hello world")),
+            // Strong deletes combining marks; Slug keeps them.
+            ("e\u{0301}", none, Cleanup::Strong, Some("e")),
+            ("e\u{0301}", none, Cleanup::Slug, Some("e\u{0301}")),
+            ("!!!", SQUASH, Cleanup::Strong, None),
+            // Slug deletes Cc where Strong would turn it into a space.
+            ("a\u{0007}b", none, Cleanup::Slug, Some("ab")),
+            // The Mc vowel sign U+0940 stays under both profiles; the Mn
+            // virama U+094D is deleted by Strong only.
+            ("हिन्दी", none, Cleanup::Strong, Some("हिनदी")),
+            ("हिन्दी", none, Cleanup::Slug, Some("हिन्दी")),
+        ]);
     }
 
     #[test]
-    fn cleanup_strong_deletes_combining_marks() {
-        // "é" (composed, U+00E9) has category Ll — kept as-is.
-        // The decomposed form "e\u{0301}" hits the combining mark deletion.
-        assert_eq!(
-            normalize("e\u{0301}", Normalize::empty(), Cleanup::Strong),
-            Some("e".to_string())
-        );
-    }
-
-    #[test]
-    fn cleanup_strong_empty_input_short_circuit() {
-        // Pure punctuation + squash → empty → None
-        assert_eq!(
-            normalize("!!!", Normalize::SQUASH_SPACES, Cleanup::Strong),
-            None
-        );
-    }
-
-    #[test]
-    fn cleanup_keeps_spacing_marks() {
-        // U+0940 DEVANAGARI VOWEL SIGN II (Mc) stays attached under both
-        // profiles; U+094D VIRAMA (Mn) is deleted by Strong only.
-        assert_eq!(
-            normalize("हिन्दी", Normalize::empty(), Cleanup::Strong),
-            Some("हिनदी".to_string())
-        );
-        assert_eq!(
-            normalize("हिन्दी", Normalize::empty(), Cleanup::Slug),
-            Some("हिन्दी".to_string())
-        );
-    }
-
-    #[test]
-    fn cleanup_slug_keeps_nonspacing_marks() {
-        // Unlike Strong, Slug preserves combining marks.
-        let out = normalize("e\u{0301}", Normalize::empty(), Cleanup::Slug).unwrap();
-        assert_eq!(out, "e\u{0301}");
-    }
-
-    #[test]
-    fn cleanup_slug_deletes_controls() {
-        // Unlike Strong (which would replace with WS), Slug deletes Cc.
-        let out = normalize("a\u{0007}b", Normalize::empty(), Cleanup::Slug).unwrap();
-        assert_eq!(out, "ab");
-    }
-
-    // --- composed pipelines (match legacy normalizers) ---
-
-    #[test]
-    fn parity_normalize_display() {
-        // normalize_display(text) == squash_spaces(text)
-        // With STRIP | SQUASH_SPACES and Noop:
-        assert_eq!(
-            normalize(
+    fn composed_pipelines() {
+        check(&[
+            (
                 "  Foo  Bar  ",
-                Normalize::STRIP | Normalize::SQUASH_SPACES,
-                Cleanup::Noop,
+                Normalize::STRIP | SQUASH,
+                NOOP,
+                Some("Foo Bar"),
             ),
-            Some("Foo Bar".to_string())
-        );
+            (
+                "  FOO   Bar  ",
+                Normalize::STRIP | Normalize::CASEFOLD | SQUASH,
+                NOOP,
+                Some("foo bar"),
+            ),
+            // `rigour.text.stopwords.normalize_text`.
+            (
+                "Hello, World!",
+                Normalize::CASEFOLD | SQUASH,
+                Cleanup::Slug,
+                Some("hello world"),
+            ),
+        ]);
     }
 
     #[test]
-    fn parity_normalize_compare() {
-        // _normalize_compare(text) == squash_spaces(text).casefold()
-        let out = normalize(
-            "  FOO   Bar  ",
-            Normalize::STRIP | Normalize::CASEFOLD | Normalize::SQUASH_SPACES,
-            Cleanup::Noop,
-        );
-        assert_eq!(out, Some("foo bar".to_string()));
-    }
-
-    #[test]
-    fn parity_normalize_text_stopwords() {
-        // Old normalize_text: casefold → category_replace(SLUG) → squash
-        let out = normalize(
-            "Hello, World!",
-            Normalize::CASEFOLD | Normalize::SQUASH_SPACES,
-            Cleanup::Slug,
-        );
-        assert_eq!(out, Some("hello world".to_string()));
-    }
-
-    // --- NAME flag ---
-
-    #[test]
-    fn name_only_tokenizes_and_rejoins() {
-        // Punctuation inside abbreviations is deleted (SKIP_CHARS);
-        // other punctuation separates tokens; output is joined with
-        // single ASCII space.
-        assert_eq!(
-            normalize("O'Brien, James", Normalize::NAME, Cleanup::Noop),
-            Some("OBrien James".to_string())
-        );
-        assert_eq!(
-            normalize("U.S.A.", Normalize::NAME, Cleanup::Noop),
-            Some("USA".to_string())
-        );
-    }
-
-    #[test]
-    fn name_casefold_parity_with_legacy_normalize_name() {
-        // Old Python `normalize_name` ≡ prenormalize_name (casefold) +
-        // tokenize_name + ' '.join. Mirror: CASEFOLD | NAME.
-        let flags = Normalize::CASEFOLD | Normalize::NAME;
-        assert_eq!(
-            normalize("John DOE", flags, Cleanup::Noop),
-            Some("john doe".to_string())
-        );
-        assert_eq!(
-            normalize("Bashar al-Assad", flags, Cleanup::Noop),
-            Some("bashar al assad".to_string())
-        );
-        assert_eq!(
-            normalize("Straße", flags, Cleanup::Noop),
-            Some("strasse".to_string())
-        );
-    }
-
-    #[test]
-    fn name_collapses_unicode_whitespace() {
-        // tokenize_name's split_whitespace handles NBSP / ideographic
-        // space / etc., so NAME alone does the job SQUASH_SPACES does.
-        assert_eq!(
-            normalize("a\u{00A0}b\u{3000}c", Normalize::NAME, Cleanup::Noop),
-            Some("a b c".to_string())
-        );
-    }
-
-    #[test]
-    fn name_empty_output_becomes_none() {
-        // Pure punctuation → all tokens filtered → empty string → None.
-        assert_eq!(normalize("...", Normalize::NAME, Cleanup::Noop), None);
-        assert_eq!(normalize("   ", Normalize::NAME, Cleanup::Noop), None);
-        assert_eq!(normalize("", Normalize::NAME, Cleanup::Noop), None);
-    }
-
-    #[test]
-    fn name_preserves_cjk_prolonged_mark() {
-        // U+30FC (ー) is in KEEP_CHARS — kept inside tokens despite
-        // being Lm. U+30FB (・) is Po — splits.
-        assert_eq!(
-            normalize("ウラジーミル・プーチン", Normalize::NAME, Cleanup::Noop),
-            Some("ウラジーミル プーチン".to_string())
-        );
-    }
-
-    #[test]
-    fn name_plus_squash_is_idempotent() {
-        // SQUASH runs before NAME. Result should match NAME-alone.
-        let with_both = normalize(
-            "  Hello   World  ",
-            Normalize::NAME | Normalize::SQUASH_SPACES,
-            Cleanup::Noop,
-        );
-        let name_only = normalize("  Hello   World  ", Normalize::NAME, Cleanup::Noop);
-        assert_eq!(with_both, Some("Hello World".to_string()));
-        assert_eq!(with_both, name_only);
+    fn name_flag_tokenizes_and_rejoins() {
+        let name = Normalize::NAME;
+        // `rigour.names.tokenize.normalize_name` is CASEFOLD | NAME.
+        let folded = Normalize::CASEFOLD | Normalize::NAME;
+        check(&[
+            // Skip chars are deleted, other punctuation separates.
+            ("O'Brien, James", name, NOOP, Some("OBrien James")),
+            ("U.S.A.", name, NOOP, Some("USA")),
+            ("a\u{00A0}b\u{3000}c", name, NOOP, Some("a b c")),
+            // ー (Lm) is kept inside tokens; ・ (Po) splits.
+            (
+                "ウラジーミル・プーチン",
+                name,
+                NOOP,
+                Some("ウラジーミル プーチン"),
+            ),
+            ("...", name, NOOP, None),
+            ("   ", name, NOOP, None),
+            ("", name, NOOP, None),
+            ("John DOE", folded, NOOP, Some("john doe")),
+            ("Bashar al-Assad", folded, NOOP, Some("bashar al assad")),
+            ("Straße", folded, NOOP, Some("strasse")),
+            ("  Hello   World  ", name, NOOP, Some("Hello World")),
+            (
+                "  Hello   World  ",
+                name | SQUASH,
+                NOOP,
+                Some("Hello World"),
+            ),
+        ]);
     }
 
     #[test]
     fn address_flag_uses_address_tokenizer() {
-        assert_eq!(
-            normalize("Пр. № 17, 5th & Main", Normalize::ADDRESS, Cleanup::Noop),
-            Some("Пр № 17 5th & Main".to_string())
-        );
-        // NAME wins when both are set — "№" and "&" separate.
-        assert_eq!(
-            normalize(
+        check(&[
+            (
+                "Пр. № 17, 5th & Main",
+                Normalize::ADDRESS,
+                NOOP,
+                Some("Пр № 17 5th & Main"),
+            ),
+            // NAME wins when both are set: "№" and "&" separate.
+            (
                 "№ 17 & A",
                 Normalize::NAME | Normalize::ADDRESS,
-                Cleanup::Noop
+                NOOP,
+                Some("17 A"),
             ),
-            Some("17 A".to_string())
-        );
-    }
-
-    // --- empty result ---
-
-    #[test]
-    fn empty_result_returns_none() {
-        assert_eq!(
-            normalize(
-                "",
-                Normalize::CASEFOLD | Normalize::SQUASH_SPACES,
-                Cleanup::Noop
-            ),
-            None
-        );
-        assert_eq!(
-            normalize("   ", Normalize::SQUASH_SPACES, Cleanup::Noop),
-            None
-        );
+        ]);
     }
 }

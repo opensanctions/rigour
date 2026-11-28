@@ -1,6 +1,11 @@
+import pytest
+
 from rigour.names.name import Name
 from rigour.names.symbol import Symbol
 from rigour.names.tag import NamePartTag, NameTypeTag
+
+PER = NameTypeTag.PER
+ORG = NameTypeTag.ORG
 
 
 def test_name_object():
@@ -31,69 +36,37 @@ def test_name_object():
 
 
 def test_consolidate_names():
-    """Test the consolidate_names classmethod that removes short names contained in longer names."""
-    # Create test names
+    # Shorter names contained in longer ones are dropped.
     john_smith = Name("John Smith", tag=NameTypeTag.PER)
     john_k_smith = Name("John K Smith", tag=NameTypeTag.PER)
     john_r_smith = Name("John R Smith", tag=NameTypeTag.PER)
+    consolidated = Name.consolidate_names([john_smith, john_k_smith, john_r_smith])
+    assert consolidated == {john_k_smith, john_r_smith}
 
-    # Test that shorter names are removed when longer names contain them
-    names = [john_smith, john_k_smith, john_r_smith]
-    consolidated = Name.consolidate_names(names)
-
-    # Should only keep the longer names since "John Smith" is contained in both longer names
-    assert len(consolidated) == 2
-    assert john_k_smith in consolidated
-    assert john_r_smith in consolidated
-    assert john_smith not in consolidated
-
-    # Test with organization names
-    acme_corp = Name("Acme Corporation", tag=NameTypeTag.ORG)
-    acme_corp_inc = Name("Acme Corporation Inc", tag=NameTypeTag.ORG)
-
-    org_names = [acme_corp, acme_corp_inc]
-    consolidated_orgs = Name.consolidate_names(org_names)
-
-    # Should only keep the longer name
-    assert len(consolidated_orgs) == 1
-    assert acme_corp_inc in consolidated_orgs
-    assert acme_corp not in consolidated_orgs
+    acme = Name("Acme Corporation", tag=NameTypeTag.ORG)
+    acme_inc = Name("Acme Corporation Inc", tag=NameTypeTag.ORG)
+    assert Name.consolidate_names([acme, acme_inc]) == {acme_inc}
 
 
-def test_consolidate_case_variants():
-    """Case-only variants share a Name identity (form is casefolded at
-    construction) and collapse through set semantics, independent of
-    the containment rule."""
+def test_consolidate_dedups_equal_forms():
+    # Case variants share one casefolded form, so they are equal Names
+    # and collapse through set semantics; contains() is False between
+    # equal forms.
     lower = Name("John Smith", tag=NameTypeTag.PER)
     upper = Name("John SMITH", tag=NameTypeTag.PER)
     mixed = Name("JOHN smith", tag=NameTypeTag.PER)
-    # All three casefold to the same form — equal as Name objects.
     assert lower == upper == mixed
     assert hash(lower) == hash(upper) == hash(mixed)
-    # contains() returns False for equal forms; the dedup is entirely
-    # the PySet's work.
     assert lower.contains(upper) is False
-    consolidated = Name.consolidate_names([lower, upper, mixed])
-    assert len(consolidated) == 1
+    assert len(Name.consolidate_names([lower, upper, mixed])) == 1
 
+    acme = Name("Acme Inc", tag=NameTypeTag.ORG)
+    assert len(Name.consolidate_names([acme, acme])) == 1
 
-def test_consolidate_exact_duplicates():
-    """Passing the same Name twice yields a single entry."""
-    name = Name("Acme Inc", tag=NameTypeTag.ORG)
-    consolidated = Name.consolidate_names([name, name])
-    assert len(consolidated) == 1
-
-
-def test_consolidate_case_variants_with_substring():
-    """Case-variant collapse composes with the substring rule: the
-    short-form case variants dedup to one Name, which is then dropped
-    by the longer-form containment check."""
-    short_lower = Name("John Smith", tag=NameTypeTag.PER)
-    short_upper = Name("JOHN SMITH", tag=NameTypeTag.PER)
+    # The collapsed short form is then dropped by containment.
     long_name = Name("John K Smith", tag=NameTypeTag.PER)
-    consolidated = Name.consolidate_names([short_lower, short_upper, long_name])
-    assert len(consolidated) == 1
-    assert long_name in consolidated
+    shorts = [lower, Name("JOHN SMITH", tag=NameTypeTag.PER)]
+    assert Name.consolidate_names(shorts + [long_name]) == {long_name}
 
 
 def test_cjk_name():
@@ -123,7 +96,7 @@ def test_name_tag_text():
     name.tag_text("Hans", NamePartTag.PATRONYMIC)
     assert name.parts[0].tag == NamePartTag.GIVEN
 
-    # Contradictory tags should not result in UNSURE:
+    # A conflicting tag degrades the part to AMBIGUOUS.
     name.tag_text("Hans", NamePartTag.FAMILY)
     assert name.parts[0].tag == NamePartTag.AMBIGUOUS
 
@@ -131,7 +104,7 @@ def test_name_tag_text():
     name.tag_text("Butros", NamePartTag.GIVEN, max_matches=1)
     assert name.parts[1].tag == NamePartTag.UNSET
 
-    # test repeat
+    # max_matches=1 stops at the first occurrence, also on repeat calls.
     name.tag_text("Butros", NamePartTag.GIVEN, max_matches=1)
     assert name.parts[1].tag == NamePartTag.UNSET
 
@@ -174,6 +147,34 @@ def test_name_symbols():
     assert len(name.symbols) == 1
 
 
+def test_apply_phrase_binds_adjacent_parts():
+    # A multi-token phrase only binds where its tokens are adjacent:
+    # the leading "de" must not pair with the later "la".
+    sym = Symbol(Symbol.Category.NAME, "X")
+    name = Name("de garcia de la cruz")
+    name.apply_phrase("de la", sym)
+    assert [tuple(p.index for p in s.parts) for s in name.spans] == [(2, 3)]
+
+    name = Name("john peter smith")
+    name.apply_phrase("john smith", sym)
+    assert len(name.spans) == 0
+
+    name = Name("de la cruz de la vega")
+    name.apply_phrase("de la", sym)
+    spans = [tuple(p.index for p in s.parts) for s in name.spans]
+    assert spans == [(0, 1), (3, 4)]
+
+
+def test_apply_phrase_idempotent():
+    # A second tagger run with the same (phrase, symbol) adds no spans.
+    name = Name("John Smith", tag=PER)
+    sym = Symbol(Symbol.Category.NAME, "Q42")
+    name.apply_phrase("smith", sym)
+    spans_after_first = list(name.spans)
+    name.apply_phrase("smith", sym)
+    assert list(name.spans) == spans_after_first
+
+
 def test_apply_part_keyed_on_part_identity():
     # The apply_part dedup keys on part identity, not surface form:
     # two same-form parts each get their own span, while a repeat
@@ -191,66 +192,45 @@ def test_apply_part_keyed_on_part_identity():
     assert len(name.spans) == 2
 
 
-def test_name_contains_per():
-    name1 = Name("John Smith", tag=NameTypeTag.PER)
-    assert name1.contains(name1) is False
-    name2 = Name("John Smith Jr.", tag=NameTypeTag.PER)
-    name3 = Name("John Smith Sr.", tag=NameTypeTag.PER)
-    name4 = Name("Jane Smith", tag=NameTypeTag.PER)
+@pytest.mark.parametrize(
+    "outer, inner, tag, expected",
+    [
+        ("John Smith", "John Smith", PER, False),
+        ("John Smith Jr.", "John Smith", PER, True),
+        ("John Smith", "John Smith Jr.", PER, False),
+        ("John Smith Sr.", "John Smith", PER, True),
+        ("John Smith", "John Smith Sr.", PER, False),
+        ("John Smith", "Jane Smith", PER, False),
+        ("Jane Smith", "John Smith", PER, False),
+        ("John Randolph Smith", "John Smith", PER, True),
+        ("John Smith", "John Randolph Smith", PER, False),
+        # PER containment ignores token order.
+        ("John Smith", "Smith, John", PER, True),
+        ("Smith, John", "John Smith", PER, True),
+        ("Smith, John Richard", "John Smith", PER, True),
+        ("John Smith", "Smith, John Richard", PER, False),
+        # ORG containment is substring containment of the norm form,
+        # which also matches inside a longer token.
+        ("Banana Republic Inc.", "Banana Republic", ORG, True),
+        ("Banana Republic", "Banana Republic Inc.", ORG, False),
+        ("Banana Republics Inc.", "Banana Republic", ORG, True),
+        ("Banana Republic", "Banana Republics Inc.", ORG, False),
+        ("Republic Banana Inc", "Banana Republic Inc", ORG, False),
+        ("Banana Republic Inc", "Republic Banana Inc", ORG, False),
+        # An unknown name type never contains anything.
+        ("John Smith", "John Smith Jr.", NameTypeTag.UNK, False),
+    ],
+)
+def test_name_contains(outer: str, inner: str, tag: NameTypeTag, expected: bool) -> None:
+    assert Name(outer, tag=tag).contains(Name(inner, tag=tag)) is expected
 
-    assert name1.contains(name2) is False
-    assert name2.contains(name1) is True
-    assert name1.contains(name3) is False
-    assert name3.contains(name1) is True
-    assert name1.contains(name4) is False
-    assert name4.contains(name1) is False
 
-    # Test with same names but different tags
-    name5 = Name("John Randolph Smith", tag=NameTypeTag.PER)
-    assert name1.contains(name5) is False
-    assert name5.contains(name1) is True
-
+def test_name_contains_matches_initials() -> None:
+    # A shared INITIAL symbol lets "R." stand in for "Randolph".
     symbol = Symbol(Symbol.Category.INITIAL, "r")
-    name5.apply_phrase("randolph", symbol)
-
-    name6 = Name("John R. Smith", tag=NameTypeTag.PER)
-    name6.apply_phrase("r", symbol)
-    assert name5.contains(name6) is True
-    assert name6.contains(name5) is False
-
-
-def test_name_contains_org():
-    comp1 = Name("Banana Republic Inc.", tag=NameTypeTag.ORG)
-    comp2 = Name("Banana Republic", tag=NameTypeTag.ORG)
-    assert comp1.contains(comp2) is True
-    assert comp2.contains(comp1) is False
-
-    # Should this match?
-    comp1 = Name("Banana Republics Inc.", tag=NameTypeTag.ORG)
-    comp2 = Name("Banana Republic", tag=NameTypeTag.ORG)
-    assert comp1.contains(comp2) is True
-    assert comp2.contains(comp1) is False
-
-
-def test_name_contains_order():
-    name1 = Name("John Smith", tag=NameTypeTag.PER)
-    name2 = Name("Smith, John", tag=NameTypeTag.PER)
-    assert name1.contains(name2) is True
-    assert name2.contains(name1) is True
-
-    name1 = Name("John Smith", tag=NameTypeTag.PER)
-    name2 = Name("Smith, John Richard", tag=NameTypeTag.PER)
-    assert name1.contains(name2) is False
-    assert name2.contains(name1) is True
-
-    name1 = Name("Republic Banana Inc", tag=NameTypeTag.ORG)
-    name2 = Name("Banana Republic Inc", tag=NameTypeTag.ORG)
-    assert name1.contains(name2) is False
-    assert name2.contains(name1) is False
-
-
-def test_name_contains_unk():
-    # Unknwon type never matches
-    name1 = Name("John Smith", tag=NameTypeTag.UNK)
-    name2 = Name("John Smith Jr.", tag=NameTypeTag.UNK)
-    assert name1.contains(name2) is False
+    full = Name("John Randolph Smith", tag=PER)
+    full.apply_phrase("randolph", symbol)
+    initial = Name("John R. Smith", tag=PER)
+    initial.apply_phrase("r", symbol)
+    assert full.contains(initial) is True
+    assert initial.contains(full) is False

@@ -57,46 +57,30 @@ pub fn remove_obj_prefixes(name: &str) -> String {
 mod tests {
     use super::*;
 
-    #[test]
-    fn person_prefix_dropped() {
-        assert_eq!(remove_person_prefixes("Mr. John Smith"), "John Smith");
-        assert_eq!(remove_person_prefixes("Mrs Mary Doe"), "Mary Doe");
-    }
+    type Case = (fn(&str) -> String, &'static str, &'static str);
 
     #[test]
-    fn person_prefix_case_insensitive() {
-        assert_eq!(remove_person_prefixes("MR. John Smith"), "John Smith");
-        assert_eq!(remove_person_prefixes("dr John Smith"), "John Smith");
-    }
-
-    #[test]
-    fn person_prefix_no_match_is_identity() {
-        assert_eq!(remove_person_prefixes("John Smith"), "John Smith");
-    }
-
-    #[test]
-    fn org_prefix_dropped() {
-        assert_eq!(remove_org_prefixes("The Acme Corp"), "Acme Corp");
-    }
-
-    #[test]
-    fn org_prefix_no_match_is_identity() {
-        assert_eq!(remove_org_prefixes("Acme Corp"), "Acme Corp");
-    }
-
-    #[test]
-    fn obj_prefix_dropped() {
-        assert_eq!(remove_obj_prefixes("M/V Oceanic"), "Oceanic");
-        assert_eq!(remove_obj_prefixes("M.V. Oceanic"), "Oceanic");
-        assert_eq!(remove_obj_prefixes("m v oceanic"), "oceanic");
-        assert_eq!(remove_obj_prefixes("M/T Oceanic"), "Oceanic");
-        assert_eq!(remove_obj_prefixes("mt oceanic"), "oceanic");
-        assert_eq!(remove_obj_prefixes("SS Oceanic"), "Oceanic");
-    }
-
-    #[test]
-    fn obj_prefix_needs_word_boundary() {
-        assert_eq!(remove_obj_prefixes("Mtwara Dawn"), "Mtwara Dawn");
-        assert_eq!(remove_obj_prefixes("Ssangyong Star"), "Ssangyong Star");
+    fn prefix_removal_cases() {
+        let cases: [Case; 15] = [
+            (remove_person_prefixes, "Mr. John Smith", "John Smith"),
+            (remove_person_prefixes, "Mrs Mary Doe", "Mary Doe"),
+            (remove_person_prefixes, "MR. John Smith", "John Smith"),
+            (remove_person_prefixes, "dr John Smith", "John Smith"),
+            (remove_person_prefixes, "John Smith", "John Smith"),
+            (remove_org_prefixes, "The Acme Corp", "Acme Corp"),
+            (remove_org_prefixes, "Acme Corp", "Acme Corp"),
+            (remove_obj_prefixes, "M/V Oceanic", "Oceanic"),
+            (remove_obj_prefixes, "M.V. Oceanic", "Oceanic"),
+            (remove_obj_prefixes, "m v oceanic", "oceanic"),
+            (remove_obj_prefixes, "M/T Oceanic", "Oceanic"),
+            (remove_obj_prefixes, "mt oceanic", "oceanic"),
+            (remove_obj_prefixes, "SS Oceanic", "Oceanic"),
+            // A prefix must end at a word boundary.
+            (remove_obj_prefixes, "Mtwara Dawn", "Mtwara Dawn"),
+            (remove_obj_prefixes, "Ssangyong Star", "Ssangyong Star"),
+        ];
+        for (remove, input, expected) in cases {
+            assert_eq!(remove(input), expected, "{input:?}");
+        }
     }
 }

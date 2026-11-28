@@ -60,58 +60,33 @@ TAGGED = [
 ]
 
 
-def test_pick_nothing():
-    name = pick_name([])
-    assert name is None, "Expected None for empty list"
-    name = pick_name([""])
-    assert name is None, "Expected None for empty string"
+@pytest.mark.parametrize(
+    "names, expected",
+    [
+        ([], None),
+        ([""], None),
+        (MITCH, "Mitch McConnell"),
+        (["Banana", "banana", "nanana", "Batman"], "Banana"),
+        (["Banana"], "Banana"),
+        (["Robert Smith", "Rob Smith", "Robert SMITH"], "Robert Smith"),
+        (["", "PETER", "Peter"], "Peter"),
+    ],
+)
+def test_pick_name(names: list[str], expected: str | None) -> None:
+    assert pick_name(names) == expected
 
 
-def test_pick_mitch():
-    name = pick_name(MITCH)
-    assert name is not None
-    assert name == "Mitch McConnell", name
-
-
-def test_pick_putin():
+def test_pick_name_prefers_latin_and_title_case() -> None:
     name = pick_name(PUTIN)
     assert name is not None
     assert name.lower().endswith("putin"), name
-
-
-def test_pick_latin():
-    names = [
-        "Vladimir Vladimirovich Putin",
-        "Владимир Владимирович Путин",
-        "Владимир Владимирович Путин",
-    ]
-    name = pick_name(names)
-    assert name is not None
-    assert "Putin" in name, name
-
-
-def test_pick_titlecase():
-    names = [
-        "Vladimir Vladimirovich Putin",
-        "Vladimir Vladimirovich PUTIN",
-        "Vladimir Vladimirovich PUTIN",
-    ]
-    name = pick_name(names)
-    assert name is not None
-    assert "Putin" in name, names
-
-
-def test_pick_weird():
-    values = ["Banana", "banana", "nanana", "Batman"]
-    assert pick_name(values) == "Banana"
-    assert pick_name(["Banana"]) == "Banana"
-    assert pick_name([]) is None
-    values = ["Robert Smith", "Rob Smith", "Robert SMITH"]
-    assert pick_name(values) == "Robert Smith"
-
-    # handle dirty edgecases
-    values = ["", "PETER", "Peter"]
-    assert pick_name(values) == "Peter"
+    for names in [
+        ["Vladimir Vladimirovich Putin", "Владимир Владимирович Путин", "Владимир Владимирович Путин"],
+        ["Vladimir Vladimirovich Putin", "Vladimir Vladimirovich PUTIN", "Vladimir Vladimirovich PUTIN"],
+    ]:
+        name = pick_name(names)
+        assert name is not None
+        assert "Putin" in name, names
 
 
 def test_pick_lang_name():
@@ -196,58 +171,25 @@ def test_pick_case():
     assert pick_case(cases) == "Vladimir PuTin"
 
 
-def test_pick_case_stoesslein():
-    names = [
-        "Stefan Stösslein",
-        "Stefan Stößlein",
-        "Stefan Stößlein",
-        "STEFAN STÖSSLEIN",
-    ]
+@pytest.mark.parametrize(
+    "names, expected",
+    [
+        (["Stefan Stösslein", "Stefan Stößlein", "Stefan Stößlein", "STEFAN STÖSSLEIN"], "Stößlein"),
+        (["Max Strauß", "Max Strauss"], "Strauß"),
+        (["SEHER DEMİR", "Seher Demi̇r"], "Demi̇r"),
+        (["Süleyman ŞAHİN", "Süleyman Şahi̇n"], "Şahi̇n"),
+        # No candidate is lowercase, so none matches its casefolded base.
+        (["Ahmet ÇİÇEK", "AHMET ÇİÇEK"], "Ahmet"),
+        (["Գեւորգ Սամվելի Գորգիսյան", "Գևորգ Սամվելի Գորգիսյան"], "Գևորգ"),
+        # 'ΚΟΣΜΟΣ'.casefold() is 'κοσμοσ', while 'Κόσμος'.upper() is
+        # 'ΚΌΣΜΟΣ': the variants do not round-trip through case mapping.
+        (["Κόσμος", "κόσμος", "κόσμος", "ΚΟΣΜΟΣ"], "Κόσμος"),
+    ],
+)
+def test_pick_case_scripts(names: list[str], expected: str) -> None:
     name = pick_case(names)
     assert name is not None
-    assert "Stößlein" in name, name
-
-    names = ["Max Strauß", "Max Strauss"]
-    name = pick_case(names)
-    assert name is not None
-    assert "Strauß" in name, name
-
-
-def test_pick_case_turkish():
-    names = ["SEHER DEMİR", "Seher Demi̇r"]
-    name = pick_case(names)
-    assert name is not None
-    assert "Demi̇r" in name, name
-
-    names = ["Süleyman ŞAHİN", "Süleyman Şahi̇n"]
-    name = pick_case(names)
-    assert name is not None
-    assert "Şahi̇n" in name, name
-
-    # None of the names are lowercase, which makes them all different from the base:
-    names = ["Ahmet ÇİÇEK", "AHMET ÇİÇEK"]
-    name = pick_case(names)
-    assert name is not None
-    assert "Ahmet" in name, name
-
-
-def test_pick_case_armenian():
-    names = ["Գեւորգ Սամվելի Գորգիսյան", "Գևորգ Սամվելի Գորգիսյան"]
-    name = pick_case(names)
-    assert name is not None
-    assert "Գևորգ" in name, name
-
-
-def test_pick_case_greek():
-    # ok so:
-    # 'ΚΟΣΜΟΣ'.casefold() -> 'κοσμοσ'
-    # but:
-    # 'Κόσμος'.upper() -> 'ΚΌΣΜΟΣ'
-    # that's how you get to 150% debt-to-GDP ratio
-    names = ["Κόσμος", "κόσμος", "κόσμος", "ΚΟΣΜΟΣ"]
-    name = pick_case(names)
-    assert name is not None
-    assert "Κόσμος" in name, name
+    assert expected in name, name
 
 
 def test_pick_ordering():
@@ -311,11 +253,18 @@ def test_representative_names_empty_and_limits():
     assert representative_names(["Vladimir Putin"], -1) == []
 
 
-def test_representative_names_passthrough_short():
-    # Fewer inputs than limit → returns them (after reduce_names dedup).
-    names = ["Vladimir Putin", "Vladimir PUTIN"]
-    reps = representative_names(names, 5)
-    assert reps == ["Vladimir Putin"]
+@pytest.mark.parametrize(
+    "names, limit",
+    [
+        (["Vladimir Putin", "Vladimir PUTIN"], 5),
+        # The limit is a cap, not a quota.
+        (["Vladimir Putin", "VLADIMIR PUTIN", "vladimir putin"], 10),
+        # Output strings are originals, picked by best case.
+        (["VLADIMIR PUTIN", "Vladimir Putin", "vladimir putin"], 3),
+    ],
+)
+def test_representative_names_case_variants_collapse(names: list[str], limit: int) -> None:
+    assert representative_names(names, limit) == ["Vladimir Putin"]
 
 
 def test_representative_names_transliterations_collapse():
@@ -361,22 +310,6 @@ def test_representative_names_distinct_names_mandela():
     joined = " ".join(reps).lower()
     assert "nelson" in joined
     assert "rolihlahla" in joined
-
-
-def test_representative_names_limit_is_a_cap():
-    # Even with limit=10, one-cluster input (case-variants of a single
-    # name) returns 1. The cap is an upper bound, not a quota.
-    aliases = ["Vladimir Putin", "VLADIMIR PUTIN", "vladimir putin"]
-    reps = representative_names(aliases, 10)
-    assert reps == ["Vladimir Putin"]
-
-
-def test_representative_names_returns_originals():
-    # Output strings are originals from the input (not casefolded /
-    # normalised). pick_name picks the best-case variant per cluster.
-    aliases = ["VLADIMIR PUTIN", "Vladimir Putin", "vladimir putin"]
-    reps = representative_names(aliases, 3)
-    assert reps == ["Vladimir Putin"]
 
 
 def test_representative_names_threshold_tunable():

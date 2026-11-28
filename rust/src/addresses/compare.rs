@@ -396,8 +396,8 @@ mod tests {
 
     #[test]
     fn glued_house_numbers_align() {
-        // "Д.17" used to stay one Text token, turning the shared
-        // house number into a penalized mismatch.
+        // "Д.17" must split so the shared house number aligns rather
+        // than counting as a number mismatch.
         let score = compare("Тверская Д.17, Москва", "Tverskaya 17, Moskva");
         assert!(score > 0.7, "got {score}");
     }

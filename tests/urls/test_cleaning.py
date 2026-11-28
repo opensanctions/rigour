@@ -72,8 +72,8 @@ def test_clean_url_labels():
 
 
 def test_clean_url_scheme_without_host():
-    # A supported scheme with no authority used to have a host invented from
-    # its path, e.g. 'mailto:foo@bar.com' -> 'http://mailto:foo@bar.com/'.
+    # A scheme with no authority must not get a host invented from its path
+    # ('mailto:foo@bar.com' must not become 'http://mailto:foo@bar.com/').
     assert clean_url("mailto:foo@bar.com") is None
     assert clean_url("file:///tmp/foo.txt") is None
     assert clean_url("https:www.example.com") is None

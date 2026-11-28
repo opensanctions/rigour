@@ -31,8 +31,7 @@ use crate::text::normalize::CharAction;
 
 // Characters deleted outright — punctuation inside abbreviations
 // ("U.S.A." → "USA") and apostrophe-like marks inside names
-// ("O'Brien" → "OBrien"). Mirrors `SKIP_CHARACTERS` in
-// rigour/names/tokenize.py.
+// ("O'Brien" → "OBrien").
 const SKIP_CHARS: &[char] = &[
     '.',        // U+002E FULL STOP
     '\u{0027}', // APOSTROPHE
@@ -45,8 +44,7 @@ const SKIP_CHARS: &[char] = &[
 ];
 
 // Lm (Modifier Letter) characters that carry meaning in real CJK
-// names and must not be deleted. Mirrors `KEEP_CHARACTERS` in the
-// Python source.
+// names and must not be deleted.
 const KEEP_CHARS: &[char] = &[
     '\u{30FC}', // KATAKANA-HIRAGANA PROLONGED SOUND MARK (ー)
     '\u{FF70}', // HALFWIDTH KATAKANA-HIRAGANA PROLONGED SOUND MARK (ｰ)
@@ -74,8 +72,9 @@ fn category_action(cat: GeneralCategory) -> CharAction {
 
         // Keep: L* (Ll/Lu/Lt/Lo), Nd, Nl, Mc (Brahmic/Indic vowel
         // signs), and anything else ICU might classify outside the
-        // explicit buckets above. Mc is an intentional keep — see the
-        // comment on TOKEN_SEP_CATEGORIES in the Python source.
+        // explicit buckets above. Mc is kept because Brahmic vowel
+        // signs belong to their syllable; splitting on them would
+        // break words into consonant runs.
         _ => CharAction::Keep,
     }
 }
@@ -200,172 +199,103 @@ pub fn tokenize_address(text: &str, token_min_length: usize) -> Vec<String> {
 mod tests {
     use super::*;
 
-    fn tok(s: &str) -> Vec<String> {
-        tokenize_name(s, 1)
+    fn check(tokenize: fn(&str, usize) -> Vec<String>, cases: &[(&str, &[&str])]) {
+        for (input, expected) in cases {
+            assert_eq!(tokenize(input, 1), *expected, "{input:?}");
+        }
     }
 
     #[test]
-    fn basic_latin() {
-        assert_eq!(tok("John Doe"), vec!["John", "Doe"]);
-        assert_eq!(tok("Bond, James Bond"), vec!["Bond", "James", "Bond"]);
-        assert_eq!(tok("Bashar al-Assad"), vec!["Bashar", "al", "Assad"]);
+    fn tokenize_name_cases() {
+        check(
+            tokenize_name,
+            &[
+                ("John Doe", &["John", "Doe"]),
+                ("Bond, James Bond", &["Bond", "James", "Bond"]),
+                ("Bashar al-Assad", &["Bashar", "al", "Assad"]),
+                ("", &[]),
+                ("---", &[]),
+                ("foo  bar", &["foo", "bar"]),
+                (" foo ", &["foo"]),
+                // Skip chars are deleted, not split on.
+                ("O\u{0027}Brien", &["OBrien"]),
+                ("O\u{2019}Brien", &["OBrien"]),
+                ("O\u{2018}Brien", &["OBrien"]),
+                ("O\u{02BC}Brien", &["OBrien"]),
+                ("C.I.A.", &["CIA"]),
+                ("U.S.A.", &["USA"]),
+                ("...", &[]),
+                // Cc and Sm separate; Cf, Sc and Mn are deleted.
+                ("foo\x00bar", &["foo", "bar"]),
+                ("a+b", &["a", "b"]),
+                ("$100", &["100"]),
+                ("n\u{0308}", &["n"]),
+                ("re\u{0301}sume\u{0301}", &["resume"]),
+                ("foo\u{200B}bar", &["foobar"]),
+                ("foo\u{200C}bar", &["foobar"]),
+                ("foo\u{200D}bar", &["foobar"]),
+                ("foo\u{200F}bar", &["foobar"]),
+                ("foo\u{200E}bar", &["foobar"]),
+                ("بشار الأسد", &["بشار", "الأسد"]),
+                (
+                    "维克托·亚历山德罗维奇·卢卡申科",
+                    &["维克托", "亚历山德罗维奇", "卢卡申科"],
+                ),
+                ("习近平", &["习近平"]),
+                ("김민석", &["김민석"]),
+                ("田中！太郎", &["田中", "太郎"]),
+                ("東京，日本", &["東京", "日本"]),
+                // ・ (Po) splits; the Lm marks in KEEP_CHARS stay.
+                ("ウラジーミル・プーチン", &["ウラジーミル", "プーチン"]),
+                ("ウラジーミル", &["ウラジーミル"]),
+                ("佐々木", &["佐々木"]),
+                ("野々村", &["野々村"]),
+                ("ｱｰﾄ", &["ｱｰﾄ"]),
+                // Mc vowel signs are token content.
+                ("की", &["की"]),
+                // Known limitation: Mn (asat etc.) is deleted, which mangles Burmese.
+                ("အောင်ဆန်းစုကြည်", &["အောငဆနးစကြည"]),
+            ],
+        );
     }
 
     #[test]
-    fn skip_chars_deleted() {
-        assert_eq!(tok("O\u{0027}Brien"), vec!["OBrien"]);
-        assert_eq!(tok("O\u{2019}Brien"), vec!["OBrien"]);
-        assert_eq!(tok("O\u{2018}Brien"), vec!["OBrien"]);
-        assert_eq!(tok("O\u{02BC}Brien"), vec!["OBrien"]);
-        assert_eq!(tok("C.I.A."), vec!["CIA"]);
-        assert_eq!(tok("U.S.A."), vec!["USA"]);
-        assert_eq!(tok("..."), Vec::<String>::new());
-    }
-
-    #[test]
-    fn min_length_filter() {
+    fn tokenize_name_min_length_counts_chars() {
         assert_eq!(tokenize_name("Bashar al-Assad", 3), vec!["Bashar", "Assad"]);
         assert_eq!(tokenize_name("foo", 4), Vec::<String>::new());
     }
 
     #[test]
-    fn empty_and_whitespace() {
-        assert_eq!(tok(""), Vec::<String>::new());
-        assert_eq!(tok("---"), Vec::<String>::new());
-        assert_eq!(tok("foo  bar"), vec!["foo", "bar"]);
-        assert_eq!(tok(" foo "), vec!["foo"]);
-    }
-
-    #[test]
-    fn unicode_categories() {
-        assert_eq!(tok("foo\x00bar"), vec!["foo", "bar"]); // Cc → WS
-        assert_eq!(tok("foo\u{200B}bar"), vec!["foobar"]); // Cf (ZWSP) → deleted
-        assert_eq!(tok("a+b"), vec!["a", "b"]); // Sm → WS
-        assert_eq!(tok("$100"), vec!["100"]); // Sc → deleted
-        assert_eq!(tok("n\u{0308}"), vec!["n"]); // Mn → deleted
-    }
-
-    #[test]
-    fn zero_width_chars_deleted() {
-        assert_eq!(tok("foo\u{200C}bar"), vec!["foobar"]); // ZWNJ
-        assert_eq!(tok("foo\u{200D}bar"), vec!["foobar"]); // ZWJ
-        assert_eq!(tok("foo\u{200F}bar"), vec!["foobar"]); // RTL mark
-        assert_eq!(tok("foo\u{200E}bar"), vec!["foobar"]); // LTR mark
-    }
-
-    #[test]
-    fn combining_marks_deleted() {
-        assert_eq!(tok("re\u{0301}sume\u{0301}"), vec!["resume"]);
-    }
-
-    #[test]
-    fn arabic() {
-        assert_eq!(tok("بشار الأسد"), vec!["بشار", "الأسد"]);
-    }
-
-    #[test]
-    fn chinese_middle_dot() {
-        // Middle dots are Po → token separator. Character outputs are
-        // the same as the Python test fixture.
-        assert_eq!(
-            tok("维克托·亚历山德罗维奇·卢卡申科"),
-            vec!["维克托", "亚历山德罗维奇", "卢卡申科"]
+    fn tokenize_address_cases() {
+        check(
+            tokenize_address,
+            &[
+                (
+                    "2221 30th Ave S, Fargo",
+                    &["2221", "30th", "Ave", "S", "Fargo"],
+                ),
+                ("17/1", &["17", "1"]),
+                ("58103-5872", &["58103", "5872"]),
+                ("P.O. Box 7155", &["P", "O", "Box", "7155"]),
+                // The full stop separates, releasing glued numbers.
+                ("д.39 К.1", &["д", "39", "К", "1"]),
+                ("стр.3", &["стр", "3"]),
+                ("Bahnhofstr. 12", &["Bahnhofstr", "12"]),
+                // Letter/digit transitions never split.
+                ("SW1A 2AA", &["SW1A", "2AA"]),
+                ("Flat 3A", &["Flat", "3A"]),
+                ("16V", &["16V"]),
+                ("No10", &["No10"]),
+                ("1号楼", &["1号楼"]),
+                // № and & are token content.
+                ("д. № 17", &["д", "№", "17"]),
+                ("№17", &["№17"]),
+                ("5th & Main", &["5th", "&", "Main"]),
+                ("की", &["की"]),
+                ("हिन्दुस्तान", &["हिनदसतान"]),
+                ("", &[]),
+                (" ,,, --- ", &[]),
+            ],
         );
-    }
-
-    #[test]
-    fn cjk_no_spaces() {
-        assert_eq!(tok("习近平"), vec!["习近平"]);
-        assert_eq!(tok("김민석"), vec!["김민석"]);
-    }
-
-    #[test]
-    fn fullwidth_punctuation_splits() {
-        assert_eq!(tok("田中！太郎"), vec!["田中", "太郎"]);
-        assert_eq!(tok("東京，日本"), vec!["東京", "日本"]);
-    }
-
-    #[test]
-    fn katakana_middle_dot_splits_but_prolonged_mark_kept() {
-        // U+30FB KATAKANA MIDDLE DOT (Po) splits; U+30FC PROLONGED
-        // SOUND MARK (Lm, in KEEP_CHARS) is kept inside tokens.
-        assert_eq!(
-            tok("ウラジーミル・プーチン"),
-            vec!["ウラジーミル", "プーチン"]
-        );
-    }
-
-    #[test]
-    fn keep_chars_preserved() {
-        assert_eq!(tok("ウラジーミル"), vec!["ウラジーミル"]); // ー
-        assert_eq!(tok("佐々木"), vec!["佐々木"]); // 々
-        assert_eq!(tok("野々村"), vec!["野々村"]);
-        assert_eq!(tok("ｱｰﾄ"), vec!["ｱｰﾄ"]); // halfwidth ｰ
-    }
-
-    #[test]
-    fn burmese_mc_kept_mn_deleted() {
-        // Burmese: Mc (vowel signs) kept, Mn (asat etc.) deleted.
-        // Matches the Python test's current behaviour.
-        assert_eq!(tok("အောင်ဆန်းစုကြည်"), vec!["အောငဆနးစကြည"]);
-    }
-
-    fn tok_addr(s: &str) -> Vec<String> {
-        tokenize_address(s, 1)
-    }
-
-    #[test]
-    fn address_basic() {
-        assert_eq!(
-            tok_addr("2221 30th Ave S, Fargo"),
-            vec!["2221", "30th", "Ave", "S", "Fargo"]
-        );
-        assert_eq!(tok_addr("17/1"), vec!["17", "1"]);
-        assert_eq!(tok_addr("58103-5872"), vec!["58103", "5872"]);
-        assert_eq!(tok_addr("P.O. Box 7155"), vec!["P", "O", "Box", "7155"]);
-    }
-
-    #[test]
-    fn address_dot_separates() {
-        assert_eq!(tok_addr("д.39 К.1"), vec!["д", "39", "К", "1"]);
-        assert_eq!(tok_addr("стр.3"), vec!["стр", "3"]);
-        assert_eq!(tok_addr("Bahnhofstr. 12"), vec!["Bahnhofstr", "12"]);
-    }
-
-    #[test]
-    fn address_alphanumeric_tokens_stay_whole() {
-        assert_eq!(tok_addr("SW1A 2AA"), vec!["SW1A", "2AA"]);
-        assert_eq!(tok_addr("Flat 3A"), vec!["Flat", "3A"]);
-        assert_eq!(tok_addr("16V"), vec!["16V"]);
-        assert_eq!(tok_addr("No10"), vec!["No10"]);
-        assert_eq!(tok_addr("1号楼"), vec!["1号楼"]);
-    }
-
-    #[test]
-    fn address_keeps_numero_sign() {
-        assert_eq!(tok_addr("д. № 17"), vec!["д", "№", "17"]);
-        // Glued numero stays one token; the ordinal forms table
-        // carries "№17" as a needle.
-        assert_eq!(tok_addr("№17"), vec!["№17"]);
-    }
-
-    #[test]
-    fn address_keeps_ampersand() {
-        assert_eq!(tok_addr("5th & Main"), vec!["5th", "&", "Main"]);
-    }
-
-    #[test]
-    fn address_mc_kept() {
-        // U+0940 DEVANAGARI VOWEL SIGN II is Mc: token content for
-        // both names and addresses.
-        assert_eq!(tok("की"), vec!["की"]);
-        assert_eq!(tok_addr("की"), vec!["की"]);
-        assert_eq!(tok_addr("हिन्दुस्तान"), vec!["हिनदसतान"]);
-    }
-
-    #[test]
-    fn address_empty_and_punctuation() {
-        assert_eq!(tok_addr(""), Vec::<String>::new());
-        assert_eq!(tok_addr(" ,,, --- "), Vec::<String>::new());
     }
 }

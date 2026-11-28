@@ -256,142 +256,74 @@ mod tests {
     use super::*;
 
     #[test]
-    fn fold_digits_ascii_passthrough() {
-        assert_eq!(fold_digits("17a"), "17a");
-        assert_eq!(fold_digits("058103"), "058103");
-        assert_eq!(fold_digits(""), "");
+    fn fold_digits_cases() {
+        let cases = [
+            ("17a", "17a"),
+            ("058103", "058103"),
+            ("", ""),
+            ("١٧", "17"),
+            ("１２３", "123"),
+            ("३", "3"),
+            ("三号", "3号"),
+            // 十 (10) and Ⅻ (12) are not single digits.
+            ("十", "十"),
+            ("Ⅻ", "Ⅻ"),
+        ];
+        for (input, expected) in cases {
+            assert_eq!(fold_digits(input), expected, "{input:?}");
+        }
     }
 
     #[test]
-    fn fold_digits_unicode_digits() {
-        assert_eq!(fold_digits("١٧"), "17");
-        assert_eq!(fold_digits("１２３"), "123");
-        assert_eq!(fold_digits("३"), "3");
-        assert_eq!(fold_digits("三号"), "3号");
-    }
-
-    #[test]
-    fn fold_digits_multi_digit_values_untouched() {
-        // 十 (10) and Ⅻ (12) are not single digits — they pass through.
-        assert_eq!(fold_digits("十"), "十");
-        assert_eq!(fold_digits("Ⅻ"), "Ⅻ");
-    }
-
-    #[test]
-    fn ascii_ints_and_floats() {
-        assert_eq!(string_number("0"), Some(0.0));
-        assert_eq!(string_number("42"), Some(42.0));
-        assert_eq!(string_number("-42"), Some(-42.0));
-        assert_eq!(string_number("2.5"), Some(2.5));
-        assert_eq!(string_number("1e3"), Some(1000.0));
-    }
-
-    #[test]
-    fn rejects_empty_and_non_numeric() {
-        assert_eq!(string_number(""), None);
-        assert_eq!(string_number("abc"), None);
-        assert_eq!(string_number("!"), None);
-        assert_eq!(string_number("1a"), None);
-    }
-
-    #[test]
-    fn arabic_indic_digits() {
-        assert_eq!(string_number("\u{0664}\u{0665}\u{0666}"), Some(456.0));
-    }
-
-    #[test]
-    fn extended_arabic_indic_digits() {
-        assert_eq!(string_number("\u{06F1}\u{06F2}\u{06F3}"), Some(123.0));
-    }
-
-    #[test]
-    fn devanagari_digits() {
-        assert_eq!(string_number("\u{0967}\u{0968}\u{0969}"), Some(123.0));
-    }
-
-    #[test]
-    fn fullwidth_digits() {
-        assert_eq!(string_number("\u{FF11}\u{FF12}\u{FF13}"), Some(123.0));
-    }
-
-    #[test]
-    fn roman_numeral_single_char() {
-        assert_eq!(string_number("\u{216B}"), Some(12.0)); // Ⅻ
-        assert_eq!(string_number("\u{216F}"), Some(1000.0)); // Ⅿ
-        assert_eq!(string_number("\u{217B}"), Some(12.0)); // ⅻ
-    }
-
-    #[test]
-    fn roman_numeral_multi_char_rejected() {
-        // "ⅯⅮⅭ" would be 1600 in proper Roman notation, but our rule
-        // rejects multi-char Nl runs — 1000, 500, 100 are not 0..10
-        // digits. Python's pre-port impl returned 105100 here.
-        assert_eq!(string_number("\u{216F}\u{216E}\u{216D}"), None);
-    }
-
-    #[test]
-    fn latin_letters_not_roman() {
-        // ASCII "M"/"D"/"C" have no Unicode Numeric_Value — only the
-        // dedicated U+2160+ glyphs do. Reject Latin letters.
-        assert_eq!(string_number("M"), None);
-        assert_eq!(string_number("MCMLXXXIV"), None);
-        assert_eq!(string_number("XII"), None);
-    }
-
-    #[test]
-    fn vulgar_fractions_single_char() {
-        assert_eq!(string_number("\u{00BD}"), Some(0.5));
-        assert_eq!(string_number("\u{00BC}"), Some(0.25));
-        assert_eq!(string_number("\u{00BE}"), Some(0.75));
-    }
-
-    #[test]
-    fn digit_plus_fraction_rejected() {
-        // "3½" — Python pre-port returned 30.5 (3*10 + 0.5). This port
-        // rejects it: the `½` value 0.5 isn't a 0..10 integer, so the
-        // multi-char accumulation short-circuits.
-        assert_eq!(string_number("3\u{00BD}"), None);
-        assert_eq!(string_number("1\u{00BD}"), None);
-    }
-
-    #[test]
-    fn cjk_single_char() {
-        assert_eq!(string_number("萬"), Some(10000.0));
-        assert_eq!(string_number("億"), Some(100000000.0));
-        assert_eq!(string_number("十"), Some(10.0));
-    }
-
-    #[test]
-    fn cjk_per_digit_run() {
-        // 一二三 = 1, 2, 3 — all 0..10 integers, so the accumulation
-        // path fires: (1)*10+2=12, *10+3=123.
-        assert_eq!(string_number("一二三"), Some(123.0));
-        assert_eq!(string_number("九九九"), Some(999.0));
-    }
-
-    #[test]
-    fn cjk_mixed_rejected() {
-        // "萬五" — 10000 and 5 mixed; 10000 isn't a 0..10 digit, bail.
-        assert_eq!(string_number("萬五"), None);
-    }
-
-    #[test]
-    fn overflow_to_infinity_rejected() {
-        // f64 silently overflows to inf somewhere around 308 digits.
-        // The caller expects a real number, not inf — return None.
+    fn string_number_cases() {
         let huge = "1".repeat(400);
-        assert_eq!(string_number(&huge), None);
-        // Same via the CJK accumulation path.
         let huge_cjk = "九".repeat(400);
-        assert_eq!(string_number(&huge_cjk), None);
-    }
-
-    #[test]
-    fn nan_and_inf_literals_rejected() {
-        // f64::from_str accepts these; we don't.
-        assert_eq!(string_number("inf"), None);
-        assert_eq!(string_number("-inf"), None);
-        assert_eq!(string_number("NaN"), None);
-        assert_eq!(string_number("nan"), None);
+        let cases: Vec<(&str, Option<f64>)> = vec![
+            ("0", Some(0.0)),
+            ("42", Some(42.0)),
+            ("-42", Some(-42.0)),
+            ("2.5", Some(2.5)),
+            ("1e3", Some(1000.0)),
+            ("", None),
+            ("abc", None),
+            ("!", None),
+            ("1a", None),
+            // f64 parsing accepts these literals; a number must be finite.
+            ("inf", None),
+            ("-inf", None),
+            ("NaN", None),
+            ("nan", None),
+            (&huge, None),
+            (&huge_cjk, None),
+            ("\u{0664}\u{0665}\u{0666}", Some(456.0)),
+            ("\u{06F1}\u{06F2}\u{06F3}", Some(123.0)),
+            ("\u{0967}\u{0968}\u{0969}", Some(123.0)),
+            ("\u{FF11}\u{FF12}\u{FF13}", Some(123.0)),
+            // A single numeric char takes its Unicode value.
+            ("\u{216B}", Some(12.0)),
+            ("\u{216F}", Some(1000.0)),
+            ("\u{217B}", Some(12.0)),
+            ("\u{00BD}", Some(0.5)),
+            ("\u{00BC}", Some(0.25)),
+            ("\u{00BE}", Some(0.75)),
+            ("萬", Some(10000.0)),
+            ("億", Some(100000000.0)),
+            ("十", Some(10.0)),
+            // Multi-char runs accumulate only when every char is a 0..10
+            // integer digit.
+            ("一二三", Some(123.0)),
+            ("九九九", Some(999.0)),
+            ("\u{216F}\u{216E}\u{216D}", None),
+            ("3\u{00BD}", None),
+            ("1\u{00BD}", None),
+            ("萬五", None),
+            // Latin letters have no Numeric_Value; only U+2160+ glyphs do.
+            ("M", None),
+            ("MCMLXXXIV", None),
+            ("XII", None),
+        ];
+        for (input, expected) in cases {
+            assert_eq!(string_number(input), expected, "{input:?}");
+        }
     }
 }
