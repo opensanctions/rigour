@@ -272,9 +272,9 @@ fn py_obj_name_prefixes_list() -> Vec<String> {
 
 #[cfg(feature = "python")]
 #[pyfunction]
-#[pyo3(name = "name_split_phrases_list")]
-fn py_name_split_phrases_list() -> Vec<String> {
-    names::stopwords::name_split_phrases_list()
+#[pyo3(name = "name_split_phrases_dict")]
+fn py_name_split_phrases_dict() -> std::collections::HashMap<String, Vec<String>> {
+    names::stopwords::name_split_phrases_dict()
 }
 
 #[cfg(feature = "python")]
@@ -338,7 +338,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(py_person_name_prefixes_list, m)?)?;
     m.add_function(wrap_pyfunction!(py_org_name_prefixes_list, m)?)?;
     m.add_function(wrap_pyfunction!(py_obj_name_prefixes_list, m)?)?;
-    m.add_function(wrap_pyfunction!(py_name_split_phrases_list, m)?)?;
+    m.add_function(wrap_pyfunction!(py_name_split_phrases_dict, m)?)?;
     m.add_function(wrap_pyfunction!(py_generic_person_names_list, m)?)?;
     m.add_function(wrap_pyfunction!(py_ordinals_dict, m)?)?;
     m.add_function(wrap_pyfunction!(py_territories_jsonl, m)?)?;

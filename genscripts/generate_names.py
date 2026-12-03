@@ -1,5 +1,5 @@
 from collections import Counter
-from typing import TypedDict
+from typing import Any, TypedDict
 
 import yaml
 from normality import squash_spaces
@@ -29,23 +29,34 @@ def _sorted_unique_norm(values: list[str]) -> list[str]:
 
 
 def generate_name_stopwords_file() -> None:
-    """Emit `rust/data/names/stopwords.json` — a five-field object of
-    sorted de-duplicated normalised string lists. Consumed by the
-    Rust-side `person_name_prefixes_list` / `org_name_prefixes_list` /
-    `obj_name_prefixes_list` / `name_split_phrases_list` /
-    `generic_person_names_list` accessors, which
-    `rigour/names/{prefix,split_phrases,check}.py` read at import
+    """Emit `rust/data/names/stopwords.json` — an object of sorted
+    de-duplicated normalised string lists, except `name_split_phrases`,
+    which maps each group (`alias`, `former`) to such a list. Consumed
+    by the Rust-side `person_name_prefixes_list` /
+    `org_name_prefixes_list` / `obj_name_prefixes_list` /
+    `name_split_phrases_dict` / `generic_person_names_list` accessors,
+    which `rigour/names/{prefix,split_phrases,check}.py` read at import
     time."""
     stopwords_path = RESOURCES_PATH / "names" / "stopwords.yml"
     with open(stopwords_path, "r", encoding="utf-8") as ufh:
-        name_data: dict[str, list[str]] = yaml.safe_load(ufh.read())
+        name_data: dict[str, Any] = yaml.safe_load(ufh.read())
 
-    out_data: dict[str, list[str]] = {}
+    out_data: dict[str, Any] = {}
     for key, value in name_data.items():
         # YAML section names arrive as SCREAMING_SNAKE_CASE; lower-case
         # them for serde-friendly snake_case field names on the Rust
         # side.
-        out_data[key.strip().lower()] = _sorted_unique_norm(value)
+        if isinstance(value, dict):
+            groups = {g: _sorted_unique_norm(v) for g, v in value.items()}
+            seen: set[str] = set()
+            for group, phrases in groups.items():
+                lowered = {p.lower() for p in phrases}
+                if lowered & seen:
+                    raise ValueError(f"{key}: {group} overlaps: {lowered & seen}")
+                seen |= lowered
+            out_data[key.strip().lower()] = groups
+        else:
+            out_data[key.strip().lower()] = _sorted_unique_norm(value)
 
     out_path = RUST_DATA_PATH / "names" / "stopwords.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
