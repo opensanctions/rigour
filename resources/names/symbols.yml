@@ -3634,6 +3634,13 @@ org_domains:
     - Al Qa’ida/Islamic Army
     - Al-Qa'ida/Islamic Army
     - Al-Kaida/Islamic Army
+  mujahideen:
+    - mujahideen # en (transliterated plural)
+    - mujahidin # en (transliterated plural)
+    - mujahedeen # en (variant transliteration)
+    - mujahedin # en, fr, de, it, pt, es (transliteration)
+    - مجاهدين # ar (plural)
+    - المجاهدين # ar (definite plural)
   hezbollah:
     - Hezbollah
     - Hizbollah
