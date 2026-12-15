@@ -1,15 +1,16 @@
 //! The [`Name`] pyclass — the entry point to the rigour names
 //! object graph. A `Name` wraps the original input string alongside
-//! a tokenised list of [`NamePart`]s and any [`Span`]s the tagger
+//! a tokenised list of `NamePart`s and any `Span`s the tagger
 //! has attached.
 
-use std::collections::HashSet;
+use crate::names::Name;
+use crate::names::name::{NameView, matching_indices, merge_tag, phrase_ranges, survivors};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyString, PyTuple};
 
-use super::part::{NamePart, Span};
+use super::part::{PyNamePart, PySpan};
 use crate::names::symbol::{Symbol, SymbolCategory};
 use crate::names::tag::{NamePartTag, NameTypeTag};
 use crate::text::normalize::casefold;
@@ -19,8 +20,8 @@ use crate::text::tokenize::tokenize_name;
 ///
 /// Equality and hashing are over `form`. A `Name`'s `tag` can change
 /// and `spans` grows without affecting either.
-#[pyclass(module = "rigour._core")]
-pub struct Name {
+#[pyclass(name = "Name", module = "rigour._core")]
+pub struct PyName {
     /// Input string, verbatim.
     #[pyo3(get)]
     pub original: Py<PyString>,
@@ -29,10 +30,10 @@ pub struct Name {
     #[pyo3(get)]
     pub form: Py<PyString>,
     /// What kind of thing the name describes. Mutable —
-    /// `infer_part_tags` may upgrade `ENT` → `ORG` after tagging.
+    /// analysis may upgrade `ENT` → `ORG` after tagging.
     #[pyo3(get, set)]
     pub tag: NameTypeTag,
-    /// Tokens of `form`, one [`NamePart`] per token. Exposed as a
+    /// Tokens of `form`, one `NamePart` per token. Exposed as a
     /// tuple so it's hashable — downstream code keys on
     /// `(span.parts, span.symbol.category)` etc.
     #[pyo3(get)]
@@ -53,7 +54,7 @@ pub struct Name {
 }
 
 #[pymethods]
-impl Name {
+impl PyName {
     /// Construct a `Name`.
     ///
     /// `original` is the raw input string; `form` is an optional
@@ -61,7 +62,7 @@ impl Name {
     /// `tag` sets the name-type classification. `phonetics=false`
     /// skips metaphone computation on each tokenised part.
     ///
-    /// `form` is tokenised into one [`NamePart`] per token;
+    /// `form` is tokenised into one `NamePart` per token;
     /// `comparable` and `norm_form` are computed eagerly from those
     /// parts and cached. `spans` starts empty and grows via
     /// `apply_phrase` / `apply_part`.
@@ -74,49 +75,7 @@ impl Name {
         tag: NameTypeTag,
         phonetics: bool,
     ) -> PyResult<Self> {
-        let form_str = match form {
-            Some(f) => f.to_string(),
-            None => casefold(original),
-        };
-
-        let tokens = tokenize_name(&form_str, 1);
-        let mut parts_vec: Vec<Py<NamePart>> = Vec::with_capacity(tokens.len());
-        for (i, token) in tokens.into_iter().enumerate() {
-            let part = NamePart::new(py, &token, i as u32, NamePartTag::UNSET, phonetics);
-            parts_vec.push(Py::new(py, part)?);
-        }
-        let parts_list = PyTuple::new(py, &parts_vec)?.unbind();
-
-        let mut comparable_segs: Vec<String> = Vec::with_capacity(parts_vec.len());
-        let mut norm_segs: Vec<String> = Vec::with_capacity(parts_vec.len());
-        for p in &parts_vec {
-            let part = p.bind(py).borrow();
-            comparable_segs.push(part.comparable_str().to_string());
-            norm_segs.push(part.form_str().to_string());
-        }
-        let comparable_str = comparable_segs.join(" ");
-        let norm_form_str = norm_segs.join(" ");
-
-        let original_py = PyString::new(py, original).unbind();
-        let form_py = PyString::new(py, &form_str).unbind();
-        let comparable_py = PyString::new(py, &comparable_str).unbind();
-        let norm_form_py = PyString::new(py, &norm_form_str).unbind();
-        let spans_list = PyList::empty(py).unbind();
-
-        let hash = hash_form(&form_str);
-
-        Ok(Self {
-            original: original_py,
-            form: form_py,
-            tag,
-            parts: parts_list,
-            spans: spans_list,
-            comparable: comparable_py,
-            norm_form: norm_form_py,
-            form_str,
-            norm_form_str,
-            hash,
-        })
+        Self::from_native(py, Name::new(original, form, tag, phonetics))
     }
 
     /// Tag the parts that spell out `text` with the given tag.
@@ -145,14 +104,21 @@ impl Name {
         max_matches: u32,
     ) -> PyResult<()> {
         let tokens = tokenize_name(&casefold(text), 1);
-        self.tag_tokens(py, &tokens, tag, max_matches)
+        let parts = self.bound_parts(py)?;
+        for i in matching_indices(&parts, &tokens, max_matches, |p, token| {
+            p.borrow().form_str() == token
+        }) {
+            let mut part = parts[i].try_borrow_mut()?;
+            part.tag = merge_tag(part.tag, tag);
+        }
+        Ok(())
     }
 
     /// Record that `phrase` in this name carries `symbol`.
     ///
     /// The tagger's output path: when the AC automaton reports a
     /// recognised phrase (e.g. "limited liability company" →
-    /// `ORG_CLASS:LLP`), the match is attached as a [`Span`] so
+    /// `ORG_CLASS:LLP`), the match is attached as a `Span` so
     /// downstream matching and inference can see which tokens the
     /// symbol covers. Every non-overlapping occurrence of `phrase`
     /// as a run of adjacent parts gets its own `Span`.
@@ -164,42 +130,21 @@ impl Name {
     /// when more than one tagger fires on the same Name (e.g. the
     /// org and person taggers both running on an `ENT` input).
     pub fn apply_phrase(&self, py: Python<'_>, phrase: &str, symbol: Py<Symbol>) -> PyResult<()> {
-        let tokens: Vec<&str> = phrase.split(' ').collect();
-        if tokens.is_empty() {
-            return Ok(());
-        }
         if span_already_applied(py, &self.spans, &symbol, phrase)? {
             return Ok(());
         }
-        let parts_bound = self.parts.bind(py);
-        let spans_bound = self.spans.bind(py);
-        let mut parts: Vec<Bound<'_, NamePart>> = Vec::with_capacity(parts_bound.len());
-        for item in parts_bound.iter() {
-            parts.push(item.cast_into::<NamePart>()?);
-        }
-        let k = tokens.len();
-        let mut i = 0;
-        while i + k <= parts.len() {
-            let window = &parts[i..i + k];
-            let hit = window
-                .iter()
-                .zip(&tokens)
-                .all(|(p, t)| p.borrow().form_str() == *t);
-            if !hit {
-                i += 1;
-                continue;
-            }
-            let span_parts: Vec<Py<NamePart>> = window.iter().map(|p| p.clone().unbind()).collect();
-            let span = Span::new(py, span_parts, symbol.clone_ref(py))?;
-            spans_bound.append(Py::new(py, span)?)?;
-            i += k;
+        let parts = self.bound_parts(py)?;
+        for range in phrase_ranges(&parts, phrase, |p, token| p.borrow().form_str() == token) {
+            let covered = parts[range].iter().map(|p| p.clone().unbind()).collect();
+            let span = PySpan::new(py, covered, symbol.clone_ref(py))?;
+            self.spans.bind(py).append(Py::new(py, span)?)?;
         }
         Ok(())
     }
 
-    /// Record that a single [`NamePart`] carries `symbol`.
+    /// Record that a single `NamePart` carries `symbol`.
     ///
-    /// The single-part variant of [`Name::apply_phrase`]. Used for
+    /// The single-part variant of `Name.apply_phrase`. Used for
     /// symbols that inherently apply to one token: `INITIAL` on a
     /// single-character latin part, `NUMERIC` inferred from a part
     /// like "123456789" that the ordinal tagger didn't cover.
@@ -210,13 +155,13 @@ impl Name {
     pub fn apply_part(
         &self,
         py: Python<'_>,
-        part: Py<NamePart>,
+        part: Py<PyNamePart>,
         symbol: Py<Symbol>,
     ) -> PyResult<()> {
         if part_span_already_applied(py, &self.spans, &symbol, &part)? {
             return Ok(());
         }
-        let span = Span::new(py, vec![part], symbol)?;
+        let span = PySpan::new(py, vec![part], symbol)?;
         let span_py = Py::new(py, span)?;
         self.spans.bind(py).append(span_py)?;
         Ok(())
@@ -231,7 +176,7 @@ impl Name {
         let out = pyo3::types::PySet::empty(py)?;
         let spans_bound = self.spans.bind(py);
         for item in spans_bound.iter() {
-            let span = item.cast::<Span>()?.borrow();
+            let span = item.cast::<PySpan>()?.borrow();
             out.add(span.symbol.clone_ref(py))?;
         }
         Ok(out.unbind())
@@ -243,7 +188,7 @@ impl Name {
     /// is a subset of another's — e.g. "John Smith" is contained in
     /// "John K Smith", and the longer form supersedes the shorter
     /// when consolidating candidate names before scoring
-    /// (see [`Name::consolidate_names`]). Also backs middle-initial
+    /// (see `Name.consolidate_names`). Also backs middle-initial
     /// matching: "John Smith" contains "J. Smith" when the `J`
     /// carries an `INITIAL` symbol that `self` also has.
     ///
@@ -253,61 +198,12 @@ impl Name {
     /// a full subset, falls back to substring containment of
     /// `norm_form`. Returns `False` when `self.tag == UNK` or when
     /// the two names are equal.
-    pub fn contains(&self, py: Python<'_>, other: PyRef<'_, Name>) -> PyResult<bool> {
-        if self.form_str == other.form_str {
-            return Ok(false);
-        }
-        if self.tag == NameTypeTag::UNK {
-            return Ok(false);
-        }
-        let self_parts = self.parts.bind(py).len();
-        let other_parts = other.parts.bind(py).len();
-        if self_parts < other_parts {
-            return Ok(false);
-        }
-
-        if self.tag == NameTypeTag::PER {
-            let self_forms = comparable_list(py, &self.parts)?;
-            let other_forms = comparable_list(py, &other.parts)?;
-            let mut common = list_intersection(&self_forms, &other_forms);
-
-            let other_spans = other.spans.bind(py);
-            let self_spans = self.spans.bind(py);
-            for o_item in other_spans.iter() {
-                let o_span = o_item.cast::<Span>()?.borrow();
-                let o_sym = o_span.symbol.bind(py).borrow();
-                if o_sym.category != SymbolCategory::INITIAL {
-                    continue;
-                }
-                let o_parts = o_span.parts.bind(py);
-                if o_parts.len() == 0 {
-                    continue;
-                }
-                let first_part = o_parts.get_item(0)?.cast::<NamePart>()?.borrow();
-                if first_part.form_str().chars().count() > 1 {
-                    continue;
-                }
-                for s_item in self_spans.iter() {
-                    let s_span = s_item.cast::<Span>()?.borrow();
-                    let s_sym = s_span.symbol.bind(py).borrow();
-                    if *o_sym == *s_sym {
-                        let o_comp: String = o_span.comparable.bind(py).extract()?;
-                        common.push(o_comp);
-                        break;
-                    }
-                }
-            }
-
-            if common.len() == other_forms.len() {
-                return Ok(true);
-            }
-        }
-
-        Ok(self.norm_form_str.contains(&other.norm_form_str))
+    pub fn contains(&self, py: Python<'_>, other: PyRef<'_, PyName>) -> PyResult<bool> {
+        Ok(self.view(py)?.contains(&other.view(py)?))
     }
 
     fn __eq__(&self, other: &Bound<'_, PyAny>) -> bool {
-        match other.extract::<PyRef<'_, Name>>() {
+        match other.extract::<PyRef<'_, PyName>>() {
             Ok(n) => n.form_str == self.form_str,
             Err(_) => false,
         }
@@ -340,7 +236,7 @@ impl Name {
     /// ("John K Smith" != "John R Smith"). Keeping only the longer
     /// form forces the matcher to reckon with the full evidence.
     ///
-    /// Containment uses [`Name::contains`]; see there for the
+    /// Containment uses `Name.contains`; see there for the
     /// PER-aware subset rule. Accepts any Python iterable of `Name`;
     /// returns a new set.
     #[classmethod]
@@ -350,122 +246,104 @@ impl Name {
         names: &Bound<'_, PyAny>,
     ) -> PyResult<Py<pyo3::types::PySet>> {
         let iter = names.try_iter()?;
-        let mut collected: Vec<Py<Name>> = Vec::new();
+        let mut collected: Vec<Py<PyName>> = Vec::new();
         for item in iter {
-            let n: Py<Name> = item?.extract()?;
+            let n: Py<PyName> = item?.extract()?;
             collected.push(n);
         }
-        let mut kept: HashSet<usize> = (0..collected.len()).collect();
-
-        let len = collected.len();
-        for i in 0..len {
-            if !kept.contains(&i) {
-                continue;
-            }
-            let name_i = collected[i].bind(py).borrow();
-            for (j, candidate) in collected.iter().enumerate() {
-                if i == j {
-                    continue;
-                }
-                let name_j = candidate.bind(py).borrow();
-                if name_i.contains(py, name_j)? {
-                    kept.remove(&j);
-                }
-            }
-        }
-
+        let refs = collected
+            .iter()
+            .map(|n| n.bind(py).try_borrow())
+            .collect::<Result<Vec<_>, _>>()?;
+        let views = refs
+            .iter()
+            .map(|n| n.view(py))
+            .collect::<PyResult<Vec<_>>>()?;
         let out = pyo3::types::PySet::empty(py)?;
-        for idx in &kept {
-            out.add(collected[*idx].clone_ref(py))?;
+        for (name, keep) in collected.iter().zip(survivors(&views)) {
+            if keep {
+                out.add(name.bind(py))?;
+            }
         }
         Ok(out.unbind())
     }
 }
 
-impl Name {
-    /// [`Name::tag_text`] over already casefolded and tokenised text,
-    /// for callers that apply the same value to many names.
-    pub(crate) fn tag_tokens(
-        &self,
-        py: Python<'_>,
-        tokens: &[String],
-        tag: NamePartTag,
-        max_matches: u32,
-    ) -> PyResult<()> {
-        if tokens.is_empty() {
-            return Ok(());
+impl PyName {
+    pub(super) fn from_native(py: Python<'_>, name: Name) -> PyResult<Self> {
+        let mut hasher = DefaultHasher::new();
+        name.hash(&mut hasher);
+        let parts = name
+            .parts
+            .into_iter()
+            .map(|part| Py::new(py, PyNamePart::from_native(py, part)))
+            .collect::<PyResult<Vec<_>>>()?;
+        let spans = PyList::empty(py);
+        for span in name.spans {
+            let covered = span.parts.iter().map(|&i| parts[i].clone_ref(py)).collect();
+            let span = PySpan::new(py, covered, Py::new(py, span.symbol)?)?;
+            spans.append(Py::new(py, span)?)?;
         }
-        let mut matches: u32 = 0;
-        let mut matching: Vec<Py<NamePart>> = Vec::with_capacity(tokens.len());
+        Ok(Self {
+            original: PyString::new(py, &name.original).unbind(),
+            form: PyString::new(py, &name.form).unbind(),
+            tag: name.tag,
+            parts: PyTuple::new(py, parts)?.unbind(),
+            spans: spans.unbind(),
+            comparable: PyString::new(py, &name.comparable).unbind(),
+            norm_form: PyString::new(py, &name.norm_form).unbind(),
+            form_str: name.form,
+            norm_form_str: name.norm_form,
+            hash: hasher.finish() as isize,
+        })
+    }
+
+    fn bound_parts<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyNamePart>>> {
+        self.parts
+            .bind(py)
+            .iter()
+            .map(|item| Ok(item.cast_into::<PyNamePart>()?))
+            .collect()
+    }
+
+    fn view(&self, py: Python<'_>) -> PyResult<NameView<'_>> {
+        let mut parts = Vec::with_capacity(self.parts.bind(py).len());
         for item in self.parts.bind(py).iter() {
-            let part = item.cast_into::<NamePart>()?;
-            if part.borrow().form_str() == tokens[matching.len()] {
-                matching.push(part.unbind());
-            }
-            if matching.len() == tokens.len() {
-                apply_tag_to_matching(py, &matching, tag);
-                matches += 1;
-                if matches >= max_matches {
-                    return Ok(());
-                }
-                matching.clear();
-            }
+            let part = item.cast::<PyNamePart>()?.try_borrow()?;
+            parts.push(part.comparable_str().to_owned().into());
         }
-        Ok(())
-    }
-}
-
-fn apply_tag_to_matching(py: Python<'_>, matching: &[Py<NamePart>], new_tag: NamePartTag) {
-    for part in matching {
-        let bind = part.bind(py);
-        let current = bind.borrow().tag;
-        if current == NamePartTag::UNSET {
-            bind.borrow_mut().tag = new_tag;
-            continue;
-        }
-        if !current.can_match(new_tag) {
-            bind.borrow_mut().tag = NamePartTag::AMBIGUOUS;
-        }
-    }
-}
-
-fn comparable_list(py: Python<'_>, parts: &Py<PyTuple>) -> PyResult<Vec<String>> {
-    let bound = parts.bind(py);
-    let mut out = Vec::with_capacity(bound.len());
-    for item in bound.iter() {
-        let part = item.cast::<NamePart>()?.borrow();
-        out.push(part.comparable_str().to_string());
-    }
-    Ok(out)
-}
-
-/// Multi-set intersection: each element in `a` consumes at most one
-/// matching element in `b`; the matched elements form the output.
-fn list_intersection(a: &[String], b: &[String]) -> Vec<String> {
-    let mut avail: Vec<Option<&String>> = b.iter().map(Some).collect();
-    let mut out = Vec::new();
-    for x in a {
-        for slot in avail.iter_mut() {
-            if slot.map(|s| s == x).unwrap_or(false) {
-                out.push(x.clone());
-                *slot = None;
-                break;
+        let mut initials = Vec::new();
+        for item in self.spans.bind(py).iter() {
+            let span = item.cast::<PySpan>()?.try_borrow()?;
+            let symbol = span.symbol.bind(py).borrow();
+            if symbol.category == SymbolCategory::INITIAL {
+                let covered = span.parts.bind(py);
+                let short = !covered.is_empty()
+                    && covered
+                        .get_item(0)?
+                        .cast::<PyNamePart>()?
+                        .try_borrow()?
+                        .form_str()
+                        .chars()
+                        .count()
+                        <= 1;
+                initials.push((symbol.clone(), short));
             }
         }
+        Ok(NameView {
+            form: &self.form_str,
+            norm_form: &self.norm_form_str,
+            tag: self.tag,
+            parts,
+            initials,
+        })
     }
-    out
-}
-
-fn hash_form(form: &str) -> isize {
-    let mut hasher = DefaultHasher::new();
-    form.hash(&mut hasher);
-    hasher.finish() as isize
 }
 
 /// Has a single-part `Span` carrying `symbol` over exactly `part`
 /// already been appended?
 ///
-/// The [`Name::apply_part`] idempotency guard. Keys on part
+/// The [`PyName::apply_part`] idempotency guard. Keys on part
 /// identity (`index` is unique within a `Name`), not the surface
 /// form — two same-form parts each get their own span, while a
 /// second tagger run over the same part must not duplicate it.
@@ -473,13 +351,13 @@ fn part_span_already_applied(
     py: Python<'_>,
     spans: &Py<PyList>,
     symbol: &Py<Symbol>,
-    part: &Py<NamePart>,
+    part: &Py<PyNamePart>,
 ) -> PyResult<bool> {
     let target_symbol = symbol.bind(py).borrow();
     let part_index = part.bind(py).borrow().index;
     let spans_bound = spans.bind(py);
     for item in spans_bound.iter() {
-        let span = item.cast::<Span>()?.borrow();
+        let span = item.cast::<PySpan>()?.borrow();
         let existing_symbol = span.symbol.bind(py).borrow();
         if *existing_symbol != *target_symbol {
             continue;
@@ -488,7 +366,7 @@ fn part_span_already_applied(
         if parts_bound.len() != 1 {
             continue;
         }
-        let existing_part = parts_bound.get_item(0)?.cast::<NamePart>()?.borrow();
+        let existing_part = parts_bound.get_item(0)?.cast::<PyNamePart>()?.borrow();
         if existing_part.index == part_index {
             return Ok(true);
         }
@@ -499,13 +377,13 @@ fn part_span_already_applied(
 /// Has a `Span` carrying `symbol` over a parts sequence whose
 /// `form_str` join equals `phrase` already been appended?
 ///
-/// The [`Name::apply_phrase`] idempotency guard, keeping the
+/// The `Name.apply_phrase` idempotency guard, keeping the
 /// invariant that no two `Span`s on the same `Name` share both a
 /// symbol and a parts-form sequence — needed once more than one
 /// tagger fires on the same `Name` (e.g. the org and person taggers
 /// both running on an `ENT` input). Form-keying is correct here
 /// because a single `apply_phrase` call spans every occurrence of
-/// the phrase atomically; [`Name::apply_part`] targets one part and
+/// the phrase atomically; [`PyName::apply_part`] targets one part and
 /// uses the identity-keyed guard above instead.
 fn span_already_applied(
     py: Python<'_>,
@@ -516,7 +394,7 @@ fn span_already_applied(
     let target_symbol = symbol.bind(py).borrow();
     let spans_bound = spans.bind(py);
     for item in spans_bound.iter() {
-        let span = item.cast::<Span>()?.borrow();
+        let span = item.cast::<PySpan>()?.borrow();
         let existing_symbol = span.symbol.bind(py).borrow();
         if *existing_symbol != *target_symbol {
             continue;
@@ -527,7 +405,7 @@ fn span_already_applied(
             if idx > 0 {
                 joined.push(' ');
             }
-            let part = part_item.cast::<NamePart>()?.borrow();
+            let part = part_item.cast::<PyNamePart>()?.borrow();
             joined.push_str(part.form_str());
         }
         if joined == phrase {

@@ -1,5 +1,6 @@
 """Tests for rigour.names.analyze.analyze_names."""
 
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import pytest
@@ -11,7 +12,7 @@ from rigour.names import (
     Symbol,
     analyze_names,
 )
-from rigour.names.part import NamePart
+from rigour.names.part import NamePart, Span
 
 PER = NameTypeTag.PER
 ORG = NameTypeTag.ORG
@@ -408,3 +409,40 @@ def test_stopwords_tagged_stop() -> None:
     assert tags["the"] == NamePartTag.STOP
     assert tags["and"] == NamePartTag.STOP
     assert tags["bow"] == NamePartTag.UNSET
+
+
+def test_analysis_preserves_shared_parts() -> None:
+    name = _analyze(PER, "J Smith", infer_initials=True)
+    initial = next(s for s in name.spans if s.symbol.category == Cat.INITIAL)
+    part = initial.parts[0]
+    assert part is name.parts[0]
+    before = hash(name), hash(part), hash(initial)
+    name.tag_text("J", GIVEN)
+    assert part.tag == GIVEN
+    part.tag = FAMILY
+    assert name.parts[0].tag == FAMILY
+    assert (hash(name), hash(part), hash(initial)) == before
+    assert next(iter(Name.consolidate_names([name]))) is name
+
+    standalone = NamePart("smith", 1)
+    span = Span([standalone], Symbol(Cat.NAME, "test"))
+    assert span.parts[0] is standalone
+    name.spans.append(span)
+    assert span.symbol in name.symbols
+
+
+def test_parallel_analysis() -> None:
+    inputs = ["J Smith", "Петро Іванов", "李小明", "Fund 123456"]
+
+    def snapshot(text: str) -> tuple[Any, ...]:
+        name = _analyze(PER, text, infer_initials=True)
+        return (
+            name.form,
+            name.comparable,
+            tuple((p.tag, p.comparable, p.metaphone) for p in name.parts),
+            tuple((s.symbol, tuple(p.index for p in s.parts)) for s in name.spans),
+        )
+
+    expected = [snapshot(text) for text in inputs]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert list(pool.map(snapshot, inputs * 16)) == expected * 16

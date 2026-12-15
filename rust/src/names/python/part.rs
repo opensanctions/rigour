@@ -1,103 +1,16 @@
-//! Leaf classes of the names object graph:
-//!
-//! - [`NamePart`] — a single tagged component of a name (token-level).
-//! - [`Span`] — one or more [`NamePart`]s associated with a
-//!   [`crate::names::symbol::Symbol`].
-
-use std::hash::{DefaultHasher, Hash, Hasher};
-
+//! Python tokens and spans, including standalone parts supplied by callers.
+use crate::names::{NamePart, NamePartTag};
 use pyo3::prelude::*;
 use pyo3::types::PyString;
+use std::hash::{DefaultHasher, Hash, Hasher};
 
-use crate::names::tag::NamePartTag;
-use crate::text::numbers::string_number;
-use crate::text::phonetics::metaphone;
-use crate::text::translit::{maybe_ascii, should_ascii};
-
-fn strip_nonalnum(text: &str) -> Option<String> {
-    let out: String = text.chars().filter(|c| c.is_alphanumeric()).collect();
-    if out.is_empty() { None } else { Some(out) }
-}
-
-fn compute_ascii(
-    form: &str,
-    numeric: bool,
-    latinize: bool,
-    integer: Option<i64>,
-) -> Option<String> {
-    if numeric {
-        return integer.map(|v| v.to_string());
-    }
-    if !latinize {
-        return None;
-    }
-    if form.is_ascii() {
-        return strip_nonalnum(form);
-    }
-    let translit = maybe_ascii(form, false);
-    strip_nonalnum(&translit)
-}
-
-fn compute_comparable(
-    form: &str,
-    numeric: bool,
-    latinize: bool,
-    integer: Option<i64>,
-    ascii: Option<&str>,
-) -> String {
-    if numeric {
-        if let Some(v) = integer {
-            return v.to_string();
-        }
-        // Numbers too large for i64 (20+ digits) keep their digits,
-        // normalised for leading zeros like the integer path — an
-        // empty comparable would make distinct oversized registry
-        // numbers compare equal and leave gaps in joined
-        // comparable strings.
-        let trimmed = form.trim_start_matches('0');
-        return if trimmed.is_empty() {
-            "0".to_string()
-        } else {
-            trimmed.to_string()
-        };
-    }
-    if !latinize {
-        return form.to_string();
-    }
-    match ascii {
-        Some(a) => a.to_string(),
-        None => form.to_string(),
-    }
-}
-
-fn compute_metaphone(
-    phonetics: bool,
-    latinize: bool,
-    numeric: bool,
-    ascii: Option<&str>,
-) -> Option<String> {
-    if !phonetics || !latinize || numeric {
-        return None;
-    }
-    let text = ascii?;
-    if text.chars().count() <= 2 {
-        return None;
-    }
-    // `maybe_ascii` can leave non-ASCII Latin (`ĸ`); metaphone would
-    // return "" for it, and the field should be `None` instead.
-    if !text.is_ascii() {
-        return None;
-    }
-    Some(metaphone(text))
-}
-
-/// A single tagged component of a [`crate::names::name::Name`].
+/// A single tagged component of a [`super::PyName`].
 ///
 /// Equality and hashing are over `(index, form)` — the immutable
 /// identity of the part. `tag` can be re-written after construction
 /// without invalidating either.
-#[pyclass(module = "rigour._core")]
-pub struct NamePart {
+#[pyclass(name = "NamePart", module = "rigour._core")]
+pub struct PyNamePart {
     /// Token text, as tokenised from the parent name's form.
     #[pyo3(get)]
     pub form: Py<PyString>,
@@ -140,7 +53,7 @@ pub struct NamePart {
 }
 
 #[pymethods]
-impl NamePart {
+impl PyNamePart {
     /// Construct a `NamePart`.
     ///
     /// `form` is the raw token text; callers feed casefolded input.
@@ -154,61 +67,11 @@ impl NamePart {
     #[new]
     #[pyo3(signature = (form, index, tag = NamePartTag::UNSET, phonetics = true))]
     pub fn new(py: Python<'_>, form: &str, index: u32, tag: NamePartTag, phonetics: bool) -> Self {
-        let form_str = form.to_string();
-        let numeric = !form_str.is_empty() && form_str.chars().all(|c| c.is_numeric());
-        let latinize = should_ascii(form);
-        // Plain ASCII digit strings parse directly — exact up to 19
-        // digits, where the string_number fallback (f64-based, used
-        // for non-ASCII numerals) loses integer precision past 2^53
-        // and would silently corrupt registry-number values.
-        let integer = if numeric {
-            form_str
-                .parse::<i64>()
-                .ok()
-                .or_else(|| match string_number(form) {
-                    Some(v)
-                        if v.is_finite()
-                            && v.fract() == 0.0
-                            && v >= i64::MIN as f64
-                            && v <= i64::MAX as f64 =>
-                    {
-                        Some(v as i64)
-                    }
-                    _ => None,
-                })
-        } else {
-            None
-        };
-        let ascii_s = compute_ascii(&form_str, numeric, latinize, integer);
-        let comparable_str =
-            compute_comparable(&form_str, numeric, latinize, integer, ascii_s.as_deref());
-        let metaphone_s = compute_metaphone(phonetics, latinize, numeric, ascii_s.as_deref());
-
-        let hash = hash_namepart(index, &form_str);
-
-        let form_py = PyString::new(py, &form_str).unbind();
-        let ascii_py = ascii_s.as_ref().map(|s| PyString::new(py, s).unbind());
-        let comparable_py = PyString::new(py, &comparable_str).unbind();
-        let metaphone_py = metaphone_s.as_ref().map(|s| PyString::new(py, s).unbind());
-
-        Self {
-            form: form_py,
-            index,
-            tag,
-            latinize,
-            numeric,
-            ascii: ascii_py,
-            integer,
-            comparable: comparable_py,
-            metaphone: metaphone_py,
-            form_str,
-            comparable_str,
-            hash,
-        }
+        Self::from_native(py, NamePart::new(form, index, tag, phonetics))
     }
 
     fn __eq__(&self, other: &Bound<'_, PyAny>) -> bool {
-        match other.extract::<PyRef<'_, NamePart>>() {
+        match other.extract::<PyRef<'_, PyNamePart>>() {
             Ok(n) => n.index == self.index && n.form_str == self.form_str,
             Err(_) => false,
         }
@@ -242,13 +105,13 @@ impl NamePart {
     fn tag_sort(
         _cls: &Bound<'_, pyo3::types::PyType>,
         py: Python<'_>,
-        parts: Vec<Py<NamePart>>,
-    ) -> Vec<Py<NamePart>> {
+        parts: Vec<Py<PyNamePart>>,
+    ) -> Vec<Py<PyNamePart>> {
         tag_sort_parts(py, parts)
     }
 }
 
-/// Rust-callable version of [`NamePart::tag_sort`]. Shared by the
+/// Rust-callable version of `NamePart.tag_sort`. Shared by the
 /// classmethod and by [`crate::names::ordering`]'s fallback path.
 ///
 /// **Stable**: parts with the same tag-order key preserve their
@@ -260,8 +123,8 @@ impl NamePart {
 ///
 /// Relied on by the alignment fallback path, which depends on the
 /// output being deterministic for a given input sequence.
-pub fn tag_sort_parts(py: Python<'_>, parts: Vec<Py<NamePart>>) -> Vec<Py<NamePart>> {
-    let mut indexed: Vec<(usize, Py<NamePart>)> = parts
+pub fn tag_sort_parts(py: Python<'_>, parts: Vec<Py<PyNamePart>>) -> Vec<Py<PyNamePart>> {
+    let mut indexed: Vec<(usize, Py<PyNamePart>)> = parts
         .into_iter()
         .map(|p| {
             let pos = p.bind(py).borrow().tag.order_index();
@@ -272,7 +135,7 @@ pub fn tag_sort_parts(py: Python<'_>, parts: Vec<Py<NamePart>>) -> Vec<Py<NamePa
     indexed.into_iter().map(|(_, p)| p).collect()
 }
 
-impl NamePart {
+impl PyNamePart {
     /// Rust-only accessor for the token text. Cheaper than
     /// `self.form.bind(py).extract::<String>()` when you already hold
     /// a `&NamePart`.
@@ -289,25 +152,38 @@ impl NamePart {
     }
 
     /// Rust-only accessor for the cached hash. Used for part-identity
-    /// tracking in the analyze pipeline.
+    /// tracking in alignments.
     pub fn hash_isize(&self) -> isize {
         self.hash
     }
-}
 
-fn hash_namepart(index: u32, form: &str) -> isize {
-    let mut hasher = DefaultHasher::new();
-    index.hash(&mut hasher);
-    form.hash(&mut hasher);
-    hasher.finish() as isize
+    pub(super) fn from_native(py: Python<'_>, part: NamePart) -> Self {
+        let mut hasher = DefaultHasher::new();
+        part.hash(&mut hasher);
+        let hash = hasher.finish() as isize;
+        Self {
+            form: PyString::new(py, &part.form).unbind(),
+            index: part.index,
+            tag: part.tag,
+            latinize: part.latinize,
+            numeric: part.numeric,
+            ascii: part.ascii.map(|s| PyString::new(py, &s).unbind()),
+            integer: part.integer,
+            comparable: PyString::new(py, &part.comparable).unbind(),
+            metaphone: part.metaphone.map(|s| PyString::new(py, &s).unbind()),
+            form_str: part.form,
+            comparable_str: part.comparable,
+            hash,
+        }
+    }
 }
 
 /// A contiguous group of [`NamePart`]s annotated with a
 /// [`crate::names::symbol::Symbol`] — the tagger's output unit.
-#[pyclass(module = "rigour._core")]
-pub struct Span {
+#[pyclass(name = "Span", module = "rigour._core")]
+pub struct PySpan {
     /// The [`NamePart`]s covered by this span. Same `Py<NamePart>`
-    /// references that live in the parent [`crate::names::name::Name`]'s
+    /// references that live in the parent [`super::PyName`]'s
     /// `.parts`, so `span.parts[0] is name.parts[i]` is `True` from
     /// Python. Exposed as a tuple — hashable, so downstream code can
     /// key on `(span.parts, span.symbol.category)` when deduplicating
@@ -325,23 +201,27 @@ pub struct Span {
 }
 
 #[pymethods]
-impl Span {
+impl PySpan {
     #[new]
     pub fn new(
         py: Python<'_>,
-        parts: Vec<Py<NamePart>>,
+        parts: Vec<Py<PyNamePart>>,
         symbol: Py<crate::names::symbol::Symbol>,
     ) -> PyResult<Self> {
-        let mut segments: Vec<String> = Vec::with_capacity(parts.len());
-        for part_ref in &parts {
-            let part = part_ref.bind(py).borrow();
-            segments.push(part.comparable_str().to_string());
+        let mut comparable = String::new();
+        let mut hasher = DefaultHasher::new();
+        for (i, part) in parts.iter().enumerate() {
+            let part = part.bind(py).try_borrow()?;
+            if i > 0 {
+                comparable.push(' ');
+            }
+            comparable.push_str(part.comparable_str());
+            part.hash.hash(&mut hasher);
         }
-        let comparable_str = segments.join(" ");
-        let comparable_py = PyString::new(py, &comparable_str).unbind();
-
-        let hash = hash_span(py, &parts, &symbol);
-        let parts_list = pyo3::types::PyTuple::new(py, &parts)?.unbind();
+        symbol.bind(py).borrow().hash(&mut hasher);
+        let hash = hasher.finish() as isize;
+        let comparable_py = PyString::new(py, &comparable).unbind();
+        let parts_list = pyo3::types::PyTuple::new(py, parts)?.unbind();
 
         Ok(Self {
             parts: parts_list,
@@ -356,7 +236,7 @@ impl Span {
     }
 
     fn __eq__(&self, other: &Bound<'_, PyAny>) -> bool {
-        match other.extract::<PyRef<'_, Span>>() {
+        match other.extract::<PyRef<'_, PySpan>>() {
             Ok(s) => s.hash == self.hash,
             Err(_) => false,
         }
@@ -367,18 +247,4 @@ impl Span {
         let sym_repr: String = self.symbol.bind(py).repr()?.extract()?;
         Ok(format!("<Span({}, {})>", parts_repr, sym_repr))
     }
-}
-
-fn hash_span(
-    py: Python<'_>,
-    parts: &[Py<NamePart>],
-    symbol: &Py<crate::names::symbol::Symbol>,
-) -> isize {
-    let mut hasher = DefaultHasher::new();
-    for p in parts {
-        let h = p.bind(py).borrow().hash;
-        h.hash(&mut hasher);
-    }
-    symbol.bind(py).borrow().hash(&mut hasher);
-    hasher.finish() as isize
 }
