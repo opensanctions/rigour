@@ -18,38 +18,25 @@ primitives see `arch-text-normalisation.md`.
 
 ## The object graph
 
-Four pyclasses, all defined in `rust/src/names/`:
+The [native API](name-rust.md) lives in `rigour_core::names`.
 
-- **`Name`** (`names/name.rs`). Top-level. Owns the original input
-  string, a normalised `form`, a `NameTypeTag` (PER / ORG / ENT /
-  OBJ / UNK), an optional `lang` hint, an immutable `parts` tuple
-  of `NamePart`, and a growing `spans` list of `Span`. Equality
-  and hashing are over `form` — so two `Name`s with the same
-  normalised form collapse in a `set`, regardless of tag mutation
-  on either side.
-- **`NamePart`** (`names/part.rs`). One token. Eager fields:
-  `form`, `index`, `tag` (mutable), `latinize`, `numeric`,
-  `ascii`, `integer`, `comparable`, `metaphone`. The `tag` mutates
-  during analysis (the tagging pipeline writes it after
-  construction); no other cached field depends on `tag`, so
-  mutation doesn't invalidate anything. String fields are stored
-  as `Py<PyString>` so attribute reads from Python are
-  zero-allocation INCREFs.
-- **`Span`** (`names/part.rs`). A contiguous group of parts
-  carrying a single `Symbol`. Owns cloned `NamePart` references
-  rather than indices — once a `Span` reaches Python it has no
-  back-pointer to its parent `Name`, and `NamePart` is `Clone`
-  and small.
-- **`Symbol`** (`names/symbol.rs`). A `(SymbolCategory, id)` pair
-  the tagger attaches to spans: `NAME:Q4925477` for a recognised
-  person name, `ORG_CLASS:LLC` for a legal form, `INITIAL:j` for
-  a single-letter stand-in.
+- **`Name`** owns the original and normalised forms, type tag, parts
+  and spans. Equality and hashing use `form`.
+- **`NamePart`** stores the form, index, tag and eagerly derived
+  values. Equality and hashing use `(index, form)`, so tagging leaves
+  set membership intact.
+- **`Span`** stores a symbol and positions into the owning name.
+  Resolve them with `span.parts(&name)` or `span.comparable(&name)`.
+- **`Symbol`**, **`NamePartTag`** and **`NameTypeTag`** are native
+  types with optional Python bindings.
 
-`NamePartTag` and `NameTypeTag` are sealed Rust enums exposed as
-pyclasses. The Python-side `tag.py` re-exports them and adds a
-small set of frozenset constants (`INITIAL_TAGS`, `WILDCARDS`,
-`GIVEN_NAME_TAGS`, `FAMILY_NAME_TAGS`, `NAME_TAGS_ORDER`) for the
-membership checks downstream code performs.
+When the `python` feature is enabled, `names/python/` supplies
+`PyName`, `PyNamePart` and `PySpan`, registered under their existing
+Python names. Each surviving name gets a tuple of Python parts
+and a list of spans referencing those same objects. An outstanding
+span sees subsequent changes to a part's tag. Strings are cached as
+Python objects for repeated attribute access. Mutations after
+conversion operate on the Python graph alone.
 
 ## Symbol: `Arc<str>` IDs with a global interner
 
@@ -125,9 +112,10 @@ def analyze_names(
 ) -> Set[Name]:
 ```
 
-One PyO3 crossing per call regardless of how many names or part
-tags are supplied. The Rust implementation runs in
-`rust/src/names/analyze.rs`:
+The binding extracts the part tags in mapping order and detaches
+from Python for the entire native analysis, including consolidation.
+It converts the resulting ordered vector to a Python set after
+reattaching. The native pipeline runs in `rust/src/names/analyze.rs`.
 
 1. **Prefix strip** (PER → person honorifics, ORG/ENT → article
    prefixes; gated by `rewrite`).
@@ -138,11 +126,11 @@ tags are supplied. The Rust implementation runs in
 4. **Dedup** by form — duplicates after normalisation collapse.
 5. **`Name` + `NamePart` construction**, all derived properties
    eager.
-6. **Apply `part_tags`** via `Name.tag_text` for each
+6. **Apply `part_tags`** via `Name::tag_tokens` for each
    `(NamePartTag, [string])` entry. Multi-token values walk the
    parts looking for the token sequence (non-adjacent tolerated).
-7. **PER `INITIAL` symbol preamble** (gated by `symbols` and
-   `infer_initials`).
+7. **PER initials** when symbols are enabled. Explicit given-name tags
+   supply initials even when single-letter inference is disabled.
 8. **Tagger dispatch** (gated by `symbols`):
    - PER: person tagger.
    - ORG: org tagger.
@@ -164,7 +152,7 @@ Each kwarg gates a specific behaviour and exists because some
 caller wants to skip that work:
 
 - `consolidate=False` for indexers that need to preserve
-  partial-name recall (yente). Matchers keep the default.
+  partial-name recall (yente). Logic v2 also defers consolidation.
 - `phonetics=False` for callers that never read
   `NamePart.metaphone`.
 - `symbols=False` to skip the AC tagger entirely — tokens and
@@ -408,11 +396,11 @@ must have a (not-necessarily-adjacent) `comparable`-equal
 counterpart in `self`. Non-PER (or PER fallback) uses substring
 containment of `norm_form`.
 
-The matcher uses `consolidate=True` to avoid scoring "John Smith"
-against "John K Smith" when "John K Smith" is also on the same
-side and would correctly disqualify the match against "John R
-Smith". The indexer uses `consolidate=False` to preserve
-partial-name recall.
+Logic v2 checks for literal matches before calling
+`Name.consolidate_names`. The indexer retains the complete alias set
+to preserve partial-name recall. Rust callers can similarly set
+`consolidate: false` and call `consolidate_names(&names)` later to
+borrow the surviving names in input order.
 
 ## Cross-stack flow
 
@@ -422,9 +410,7 @@ rigour                    followthemoney             nomenklatura / yente
 analyze_names()    ←──    entity_names(entity)  ←──  matcher / indexer
 pair_symbols()
 pick_name()
-Name / NamePart / Span / Symbol pyclasses (read-only at the consumer level
-                                           except for tag mutation during
-                                           the rigour-internal analyze pass)
+Name / NamePart / Span / Symbol pyclasses
 ```
 
 The boundaries:

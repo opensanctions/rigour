@@ -36,8 +36,9 @@ Live module layout under `rust/src/`:
 | `text/phonetics.rs` | metaphone / soundex via the `rphonetic` crate |
 | `text/numbers.rs` | `string_number` — Unicode-aware numeric parser |
 | `text/distance.rs`, `ordinals.rs`, `stopwords.rs` | data accessors and primitives |
-| `names/name.rs`, `part.rs`, `symbol.rs`, `tag.rs` | the `Name` / `NamePart` / `Span` / `Symbol` / `NamePartTag` / `NameTypeTag` pyclasses |
-| `names/analyze.rs` | the single-FFI `analyze_names` pipeline |
+| `names/name.rs`, `part.rs`, `symbol.rs`, `tag.rs` | native name graph, symbols and tags |
+| `names/analyze.rs` | native `analyze_names` pipeline |
+| `names/python/` | Python name classes and detached analysis binding |
 | `names/tagger.rs`, `symbols.rs`, `org_types.rs`, `prefix.rs` | tagger, org-type replacer, prefix stripper |
 | `names/matcher.rs` | `Needles<T>` substrate (Aho-Corasick + Python-style `\b` post-filter) |
 | `names/pick.rs` | `pick_name` / `pick_case` / `reduce_names` |
@@ -60,10 +61,11 @@ apply across both.
 
 ## Architectural premises
 
-**Only rigour contains Rust.** FTM, nomenklatura, yente, zavod,
-and OpenSanctions stay pure Python. They reach Rust through
-rigour's normal Python API. The PyO3 bindings are an internal
-implementation detail of rigour, not a public surface.
+**Native and Python consumers.** Rust libraries can depend on
+`rigour-core` without enabling the `python` feature. The native
+[name analysis API](name-rust.md) is usable on worker threads.
+Python callers continue to import the public Python modules.
+The PyO3 bindings are an implementation detail.
 
 **Existing Python imports keep working.** `from rigour.names
 import Name, tokenize_name` and similar continue with their
@@ -352,15 +354,11 @@ unscheduled.
 
 ### Free-threaded Python (PEP 703)
 
-`thread_local!` for the ICU4X transliterator cache assumes one
-worker per Python thread, which the GIL guarantees today. Under
-free-threaded builds (`python3.13t`+), each OS thread pays
-transliterator init separately. Decision needed when we ship
-free-threaded wheels: `abi3` only (no per-thread overhead change),
-or add `cp313t` / `cp314t` to the matrix and accept the
-thread-multiplied init cost. The transliterator init is the most
-expensive thread-local cache; everything else uses `LazyLock`
-which works fine across threads.
+Ordinary CPython callers can run native name analysis concurrently
+via `py.detach()`. Each worker initialises its own ICU transliterators.
+Python result construction still requires interpreter attachment.
+Free-threaded wheel distribution also depends on the availability
+of compatible runtime dependencies, including `orjson` for JSONL.
 
 ### Person-tagger startup cost
 
