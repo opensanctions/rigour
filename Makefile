@@ -1,4 +1,4 @@
-.PHONY: docs build typecheck test develop develop-debug rust-test rust-fmt rust-fmt-check bench build-iso639 build-territories build-addresses build-names build-text
+.PHONY: docs build typecheck test develop develop-debug rust-test rust-fmt rust-fmt-check clean bench build-iso639 build-territories build-addresses build-names build-text
 
 check: build typecheck test
 
@@ -23,6 +23,9 @@ rust-fmt:
 
 rust-fmt-check:
 	cargo fmt --manifest-path rust/Cargo.toml --check
+
+clean:
+	cargo clean --manifest-path rust/Cargo.toml
 
 bench:
 	python benchmarks/bench_transliteration.py
