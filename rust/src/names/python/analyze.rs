@@ -35,9 +35,9 @@ use std::sync::LazyLock;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PySet};
 
-use crate::names::name::Name;
+use super::name::Name;
+use super::part::{NamePart, Span};
 use crate::names::org_types;
-use crate::names::part::{NamePart, Span};
 use crate::names::prefix::{remove_obj_prefixes, remove_org_prefixes, remove_person_prefixes};
 use crate::names::symbol::{Symbol, SymbolCategory};
 use crate::names::tag::{INITIAL_TAGS, NamePartTag, NameTypeTag};

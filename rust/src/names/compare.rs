@@ -43,7 +43,7 @@ use serde::Deserialize;
 use crate::names::alignment::Alignment;
 use crate::names::constants::MAX_NAME_LENGTH;
 
-use crate::names::part::NamePart;
+use crate::names::python::PyNamePart as NamePart;
 
 /// Token boundary in the joined-name string the alignment runs over.
 /// A single space works because `NamePart.comparable` is whitespace-

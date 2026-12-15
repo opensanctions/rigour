@@ -342,7 +342,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(py_generic_person_names_list, m)?)?;
     m.add_function(wrap_pyfunction!(py_ordinals_dict, m)?)?;
     m.add_function(wrap_pyfunction!(py_territories_jsonl, m)?)?;
-    m.add_function(wrap_pyfunction!(names::analyze::py_analyze_names, m)?)?;
+    m.add_function(wrap_pyfunction!(names::python::py_analyze_names, m)?)?;
     m.add_function(wrap_pyfunction!(
         names::ordering::py_align_person_name_order,
         m
@@ -356,9 +356,9 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<names::symbol::SymbolCategory>()?;
     m.add_class::<names::tag::NameTypeTag>()?;
     m.add_class::<names::tag::NamePartTag>()?;
-    m.add_class::<names::part::NamePart>()?;
-    m.add_class::<names::part::Span>()?;
-    m.add_class::<names::name::Name>()?;
+    m.add_class::<names::python::PyNamePart>()?;
+    m.add_class::<names::python::PySpan>()?;
+    m.add_class::<names::python::PyName>()?;
     // Single source of truth for the name-length cap: the Rust DP
     // paths use this const directly, and `rigour.env` re-exports it
     // so the Python distance wrappers truncate to the same value.

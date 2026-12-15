@@ -9,7 +9,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyString, PyTuple};
 
-use crate::names::part::{NamePart, Span};
+use super::part::{NamePart, Span};
 use crate::names::symbol::{Symbol, SymbolCategory};
 use crate::names::tag::{NamePartTag, NameTypeTag};
 use crate::text::normalize::casefold;
