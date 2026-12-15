@@ -1,8 +1,4 @@
-// Single-FFI name-analysis orchestrator. Runs the full name
-// pipeline (prefix strip → casefold → org-type rewrite → tagger →
-// infer) in one function call with no Python callbacks between
-// the steps.
-//
+//! Analyse raw names into tagged native values.
 // Pipeline per input string:
 //   1. For PER, if `rewrite`: remove_person_prefixes
 //   2. casefold → form
@@ -21,7 +17,7 @@
 //               and leave the tag at ENT.
 //   9. infer_part_tags post-pass (NUMERIC / STOP / LEGAL promotion)
 // Optionally:
-//   10. Name::consolidate_names to drop substring-dominated names
+//   10. consolidate_names to drop substring-dominated names
 //
 // The `rewrite` flag gates the two pre-tagger canonicalisation
 // stages. Callers that want to index or display a name in its
@@ -32,12 +28,9 @@
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-use pyo3::prelude::*;
-use pyo3::types::{PyDict, PySet};
-
+use super::name::retained;
 use crate::names::name::Name;
 use crate::names::org_types;
-use crate::names::part::{NamePart, Span};
 use crate::names::prefix::{remove_obj_prefixes, remove_org_prefixes, remove_person_prefixes};
 use crate::names::symbol::{Symbol, SymbolCategory};
 use crate::names::tag::{INITIAL_TAGS, NamePartTag, NameTypeTag};
@@ -60,7 +53,7 @@ use crate::text::tokenize::tokenize_name;
 /// on non-Latin scripts.
 const TAGGER_FLAGS: Normalize = Normalize::CASEFOLD.union(Normalize::NAME);
 
-/// Minimum total `form_str` char count of an `ORG_CLASS` span before
+/// Minimum total `form` char count of an `ORG_CLASS` span before
 /// it can promote an `ENT` Name to `ORG`.
 ///
 /// Two-character legal-form codes (Swedish "AB", Italian "SS",
@@ -99,338 +92,172 @@ fn is_stopword(form: &str) -> bool {
     STOPWORD_SET.contains(form)
 }
 
-/// Public entry point — called from PyO3 `py_analyze_names`. See the
-/// Python-side docstring at `rigour/names/analyze.py::analyze_names`
-/// for the semantic spec.
-///
-/// `part_tags` is an ordered sequence, not a map: tag application
-/// is first-writer-wins (a later compatible tag no-ops, an
-/// incompatible one flips the part to AMBIGUOUS), so the caller's
-/// dict insertion order is semantic and must survive the FFI
-/// crossing.
-#[allow(clippy::too_many_arguments)]
+/// Options shared with Python's analyze_names.
+#[derive(Clone, Copy, Debug)]
+pub struct AnalyzeConfig {
+    /// Attach initials to unlabelled single-letter person tokens.
+    pub infer_initials: bool,
+    /// Run symbol taggers and emit spans.
+    pub symbols: bool,
+    /// Compute metaphone keys for eligible parts.
+    pub phonetics: bool,
+    /// Emit numeric symbols for digits left uncovered by the tagger.
+    pub numerics: bool,
+    /// Drop names contained in other names after analysis.
+    pub consolidate: bool,
+    /// Strip recognised prefixes and canonicalise organisation types.
+    pub rewrite: bool,
+}
+
+impl Default for AnalyzeConfig {
+    fn default() -> Self {
+        Self {
+            infer_initials: false,
+            symbols: true,
+            phonetics: true,
+            numerics: true,
+            consolidate: true,
+            rewrite: true,
+        }
+    }
+}
+
+/// Analyse names in input order, keeping the first occurrence of each
+/// nonempty form. Part tags apply in order, so preserve the caller's
+/// field order when constructing the slice.
 pub fn analyze_names(
-    py: Python<'_>,
     type_tag: NameTypeTag,
-    names: Vec<String>,
-    part_tags: Vec<(NamePartTag, Vec<String>)>,
-    infer_initials: bool,
-    symbols: bool,
-    phonetics: bool,
-    numerics: bool,
-    consolidate: bool,
-    rewrite: bool,
-) -> PyResult<Py<PySet>> {
-    let part_tags: Vec<(NamePartTag, Vec<Vec<String>>)> = part_tags
-        .into_iter()
-        .map(|(tag, values)| {
-            let tokens = values
+    names: &[String],
+    part_tags: &[(NamePartTag, Vec<String>)],
+    config: &AnalyzeConfig,
+) -> Vec<Name> {
+    let tags: Vec<_> = part_tags
+        .iter()
+        .flat_map(|(tag, values)| {
+            values
                 .iter()
-                .map(|v| tokenize_name(&casefold(v), 1))
-                .collect();
-            (tag, tokens)
+                .map(|value| (*tag, tokenize_name(&casefold(value), 1)))
         })
         .collect();
-    let mut seen: HashSet<String> = HashSet::new();
-    let mut built: Vec<Py<Name>> = Vec::with_capacity(names.len());
-
+    let mut seen = HashSet::new();
+    let mut built = Vec::with_capacity(names.len());
     for raw in names {
-        let working = if rewrite && matches!(type_tag, NameTypeTag::PER) {
-            remove_person_prefixes(&raw)
+        let working = if config.rewrite && type_tag == NameTypeTag::PER {
+            remove_person_prefixes(raw)
         } else {
-            raw
+            raw.clone()
         };
         let mut form = casefold(&working);
-        if rewrite && matches!(type_tag, NameTypeTag::ORG | NameTypeTag::ENT) {
+        if config.rewrite && matches!(type_tag, NameTypeTag::ORG | NameTypeTag::ENT) {
             form = org_types::replace_compare(&form, Normalize::CASEFOLD, Cleanup::Noop, false);
             form = remove_org_prefixes(&form);
-        } else if rewrite && matches!(type_tag, NameTypeTag::OBJ) {
+        } else if config.rewrite && type_tag == NameTypeTag::OBJ {
             form = remove_obj_prefixes(&form);
         }
-        if form.is_empty() || seen.contains(&form) {
+        if form.is_empty() || !seen.insert(form.clone()) {
             continue;
         }
-        seen.insert(form.clone());
-
-        // Construct Name (which tokenises internally). `working` is
-        // the post-prefix-strip raw; Name's `original` remembers it.
-        let name_obj = Name::new(py, &working, Some(&form), type_tag, phonetics)?;
-        let name_py = Py::new(py, name_obj)?;
-
-        for (tag, values) in &part_tags {
-            for tokens in values {
-                name_py.bind(py).borrow().tag_tokens(py, tokens, *tag, 1)?;
-            }
+        let mut name = Name::from_forms(working, form, type_tag, config.phonetics);
+        for (tag, tokens) in &tags {
+            name.tag_tokens(tokens, *tag, 1);
         }
-
-        if symbols {
+        if config.symbols {
             match type_tag {
                 NameTypeTag::PER => {
-                    apply_initial_preamble(py, &name_py, infer_initials)?;
-                    apply_tagger(py, &name_py, TaggerKind::Person)?;
+                    apply_initials(&mut name, config.infer_initials);
+                    apply_tagger(&mut name, TaggerKind::Person);
                 }
-                NameTypeTag::ORG => {
-                    apply_tagger(py, &name_py, TaggerKind::Org)?;
-                }
+                NameTypeTag::ORG => apply_tagger(&mut name, TaggerKind::Org),
                 NameTypeTag::ENT => {
-                    // Org tagger first; if its ORG_CLASS evidence is
-                    // strong enough to upgrade ENT→ORG, the structural
-                    // signal wins and we don't sprinkle person-name
-                    // symbols over what's clearly an organisation
-                    // ("Eli Lilly LLP"). Otherwise run the person
-                    // tagger to surface NAME / honorific / patronymic
-                    // evidence; the tag stays ENT.
-                    apply_tagger(py, &name_py, TaggerKind::Org)?;
-                    if upgrade_ent_to_org(py, &name_py)? {
-                        name_py.bind(py).borrow_mut().tag = NameTypeTag::ORG;
+                    apply_tagger(&mut name, TaggerKind::Org);
+                    if upgrade_ent_to_org(&name) {
+                        name.tag = NameTypeTag::ORG;
                     } else {
-                        apply_tagger(py, &name_py, TaggerKind::Person)?;
+                        apply_tagger(&mut name, TaggerKind::Person);
                     }
                 }
-                NameTypeTag::OBJ | NameTypeTag::UNK => {
-                    // No tagger pass — Name just wraps raw + form + parts.
-                }
+                NameTypeTag::OBJ | NameTypeTag::UNK => {}
             }
         }
-
-        infer_part_tags(py, &name_py, symbols, numerics)?;
-        built.push(name_py);
+        infer_part_tags(&mut name, config.symbols && config.numerics);
+        built.push(name);
     }
+    if config.consolidate && built.len() > 1 {
+        let keep = retained(&built);
+        return built
+            .into_iter()
+            .zip(keep)
+            .filter_map(|(n, keep)| keep.then_some(n))
+            .collect();
+    }
+    built
+}
 
-    if consolidate {
-        consolidate_names(py, built)
-    } else {
-        let out = PySet::empty(py)?;
-        for n in &built {
-            out.add(n.clone_ref(py))?;
+fn apply_initials(name: &mut Name, infer_initials: bool) {
+    for i in 0..name.parts.len() {
+        let part = &name.parts[i];
+        if part.latinize
+            && (INITIAL_TAGS.contains(&part.tag)
+                || (infer_initials && part.form.chars().count() == 1))
+        {
+            if let Some(first) = part.comparable.chars().next() {
+                name.apply_part(
+                    i,
+                    Symbol::from_str(SymbolCategory::INITIAL, &first.to_string()),
+                );
+            }
         }
-        Ok(out.unbind())
     }
 }
 
-/// INITIAL-symbol pre-pass for PER names. Attaches `INITIAL:<char>`
-/// to single-character latin parts (when `infer_initials`) or to
-/// parts already tagged with one of [`INITIAL_TAGS`] (GIVEN,
-/// MIDDLE, PATRONYMIC, MATRONYMIC). Runs before the AC tagger so
-/// INITIAL symbols are visible to downstream matchers that
-/// compare against spelled-out given names.
-fn apply_initial_preamble(py: Python<'_>, name: &Py<Name>, infer_initials: bool) -> PyResult<()> {
-    let parts_list = name.bind(py).borrow().parts.clone_ref(py);
-    for item in parts_list.bind(py).iter() {
-        let part_py = item.cast::<NamePart>()?;
-        let part = part_py.borrow();
-        if !part.latinize {
-            continue;
-        }
-        let Some(first_char) = part.comparable_str().chars().next() else {
-            continue;
-        };
-        let apply = (infer_initials && part.form_str().chars().count() == 1)
-            || INITIAL_TAGS.contains(&part.tag);
-        drop(part);
-        if apply {
-            let sym = Symbol::from_str(SymbolCategory::INITIAL, &first_char.to_string());
-            let part_ref = part_py.clone().unbind();
-            name.bind(py)
-                .borrow()
-                .apply_part(py, part_ref, Py::new(py, sym)?)?;
-        }
+fn apply_tagger(name: &mut Name, kind: TaggerKind) {
+    for (phrase, symbol) in get_tagger(kind, TAGGER_FLAGS).tag(&name.norm_form) {
+        name.apply_phrase(&phrase, symbol);
     }
-    Ok(())
 }
 
-/// Run the AC tagger for `kind`, applying every (phrase, symbol) match
-/// to `name` via `apply_phrase`.
-fn apply_tagger(py: Python<'_>, name: &Py<Name>, kind: TaggerKind) -> PyResult<()> {
-    let norm_form: String = name.bind(py).borrow().norm_form.bind(py).extract()?;
-    let tagger = get_tagger(kind, TAGGER_FLAGS);
-    let matches = tagger.tag(&norm_form);
-    for (phrase, symbol) in matches {
-        let sym_py = Py::new(py, symbol)?;
-        name.bind(py).borrow().apply_phrase(py, &phrase, sym_py)?;
-    }
-    Ok(())
+fn upgrade_ent_to_org(name: &Name) -> bool {
+    name.spans.iter().any(|span| {
+        span.symbol.category == SymbolCategory::ORG_CLASS
+            && span
+                .parts(name)
+                .map(|p| p.form.chars().count())
+                .sum::<usize>()
+                >= ORG_CLASS_UPGRADE_MIN_CHARS
+    })
 }
 
-/// Decide whether the ENT→ORG upgrade fires based on the org tagger's
-/// output already attached to `name`. Returns `true` iff there is at
-/// least one `ORG_CLASS` span whose combined `form_str` char count
-/// meets [`ORG_CLASS_UPGRADE_MIN_CHARS`]. Used as a routing gate on
-/// ENT inputs to skip the person tagger when the structural ORG
-/// signal is strong.
-fn upgrade_ent_to_org(py: Python<'_>, name: &Py<Name>) -> PyResult<bool> {
-    let name_ref = name.bind(py).borrow();
-    let spans = name_ref.spans.bind(py);
-    for span_item in spans.iter() {
-        let span = span_item.cast::<Span>()?.borrow();
-        let sym = span.symbol.bind(py).borrow();
-        if !matches!(sym.category, SymbolCategory::ORG_CLASS) {
-            continue;
-        }
-        let span_len: usize = span
-            .parts
-            .bind(py)
-            .iter()
-            .map(|p| {
-                p.cast::<NamePart>()
-                    .ok()
-                    .map(|b| b.borrow().form_str().chars().count())
-                    .unwrap_or(0)
-            })
-            .sum();
-        if span_len >= ORG_CLASS_UPGRADE_MIN_CHARS {
-            return Ok(true);
-        }
-    }
-    Ok(false)
-}
-
-/// Post-tagger inference pass. Walks the spans produced by the
-/// tagger to promote UNSET parts based on collected evidence:
-///
-/// * Parts inside an ORG_CLASS span become `NamePartTag::LEGAL`.
-/// * Numeric-looking UNSET parts become `NamePartTag::NUM` and —
-///   when `numerics` is true — gain a `NUMERIC` symbol if the
-///   ordinal tagger didn't already cover them.
-/// * UNSET parts that are stopwords become `NamePartTag::STOP`.
-///
-/// `symbols` gates NUMERIC-symbol emission: when `false`, NUM /
-/// STOP / LEGAL part-tag promotions still fire but no new Symbol
-/// is attached. Mutates the Name and its NamePart tags in place.
-fn infer_part_tags(py: Python<'_>, name: &Py<Name>, symbols: bool, numerics: bool) -> PyResult<()> {
-    // First pass: walk spans, collect numeric-symbol parts, promote
-    // ORG_CLASS-covered parts to LEGAL.
-    let mut numeric_part_hashes: HashSet<isize> = HashSet::new();
-    {
-        let name_ref = name.bind(py).borrow();
-        let spans = name_ref.spans.bind(py);
-        for span_item in spans.iter() {
-            let span = span_item.cast::<Span>()?.borrow();
-            let sym = span.symbol.bind(py).borrow();
-            match sym.category {
-                SymbolCategory::ORG_CLASS => {
-                    for p_item in span.parts.bind(py).iter() {
-                        let part_b = p_item.cast::<NamePart>()?;
-                        let part = part_b.borrow();
-                        if matches!(part.tag, NamePartTag::UNSET) {
-                            drop(part);
-                            part_b.borrow_mut().tag = NamePartTag::LEGAL;
-                        }
+fn infer_part_tags(name: &mut Name, emit_numeric: bool) {
+    // Respect explicit roles and avoid adding a second NUMERIC symbol
+    // where the ordinal tagger already supplied one.
+    let mut covered = HashSet::new();
+    for span in &name.spans {
+        match span.symbol.category {
+            SymbolCategory::ORG_CLASS => {
+                for &i in &span.parts {
+                    if name.parts[i].tag == NamePartTag::UNSET {
+                        name.parts[i].tag = NamePartTag::LEGAL;
                     }
                 }
-                SymbolCategory::NUMERIC => {
-                    for p_item in span.parts.bind(py).iter() {
-                        let part_b = p_item.cast::<NamePart>()?;
-                        let h: isize = part_b.borrow().hash_isize();
-                        numeric_part_hashes.insert(h);
-                    }
-                }
-                _ => {}
             }
+            SymbolCategory::NUMERIC => covered.extend(span.parts.iter().copied()),
+            _ => {}
         }
     }
-
-    // Second pass: walk parts, promote UNSET numerics → NUM (+ NUMERIC
-    // symbol when `numerics`), UNSET stopwords → STOP.
-    let parts_list = name.bind(py).borrow().parts.clone_ref(py);
-    for item in parts_list.bind(py).iter() {
-        let part_b = item.cast::<NamePart>()?;
-        let (is_numeric, integer_val, form_str, current_tag, part_hash) = {
-            let p = part_b.borrow();
-            (
-                p.numeric,
-                p.integer,
-                p.form_str().to_string(),
-                p.tag,
-                p.hash_isize(),
-            )
-        };
-        if !matches!(current_tag, NamePartTag::UNSET) {
+    for i in 0..name.parts.len() {
+        let part = &mut name.parts[i];
+        if part.tag != NamePartTag::UNSET {
             continue;
         }
-        if is_numeric {
-            part_b.borrow_mut().tag = NamePartTag::NUM;
-            if symbols && numerics && !numeric_part_hashes.contains(&part_hash) {
-                if let Some(v) = integer_val {
-                    let sym = Symbol::from_i64(SymbolCategory::NUMERIC, v);
-                    let sym_py = Py::new(py, sym)?;
-                    let part_py = part_b.clone().unbind();
-                    name.bind(py).borrow().apply_part(py, part_py, sym_py)?;
+        if part.numeric {
+            part.tag = NamePartTag::NUM;
+            if emit_numeric && !covered.contains(&i) {
+                if let Some(n) = part.integer {
+                    name.apply_part(i, Symbol::from_i64(SymbolCategory::NUMERIC, n));
                 }
-                numeric_part_hashes.insert(part_hash);
             }
-        } else if is_stopword(&form_str) {
-            part_b.borrow_mut().tag = NamePartTag::STOP;
+        } else if is_stopword(&part.form) {
+            part.tag = NamePartTag::STOP;
         }
     }
-    Ok(())
-}
-
-/// `Name::consolidate_names` invoked through Rust code.
-fn consolidate_names(py: Python<'_>, names: Vec<Py<Name>>) -> PyResult<Py<PySet>> {
-    // Replicate the pymethod's HashSet logic here so we don't need
-    // to go through `PyAny.try_iter`.
-    let len = names.len();
-    let mut kept: HashSet<usize> = (0..len).collect();
-    for i in 0..len {
-        if !kept.contains(&i) {
-            continue;
-        }
-        let name_i = names[i].bind(py).borrow();
-        for (j, other) in names.iter().enumerate() {
-            if i == j {
-                continue;
-            }
-            let name_j = other.bind(py).borrow();
-            if name_i.contains(py, name_j)? {
-                kept.remove(&j);
-            }
-        }
-    }
-    let out = PySet::empty(py)?;
-    for idx in &kept {
-        out.add(names[*idx].clone_ref(py))?;
-    }
-    Ok(out.unbind())
-}
-
-/// PyO3 wrapper.
-#[pyfunction]
-#[pyo3(name = "analyze_names")]
-#[pyo3(signature = (type_tag, names, part_tags = None, *, infer_initials = false, symbols = true, phonetics = true, numerics = true, consolidate = true, rewrite = true))]
-#[allow(clippy::too_many_arguments)]
-pub fn py_analyze_names(
-    py: Python<'_>,
-    type_tag: NameTypeTag,
-    names: Vec<String>,
-    part_tags: Option<Bound<'_, PyDict>>,
-    infer_initials: bool,
-    symbols: bool,
-    phonetics: bool,
-    numerics: bool,
-    consolidate: bool,
-    rewrite: bool,
-) -> PyResult<Py<PySet>> {
-    // Convert by iterating the dict, not by extracting a HashMap:
-    // PyDict iteration follows Python's insertion order, which is
-    // load-bearing for first-writer-wins tag application.
-    let mut tags: Vec<(NamePartTag, Vec<String>)> = Vec::new();
-    if let Some(dict) = &part_tags {
-        tags.reserve(dict.len());
-        for (key, value) in dict.iter() {
-            tags.push((key.extract()?, value.extract()?));
-        }
-    }
-    analyze_names(
-        py,
-        type_tag,
-        names,
-        tags,
-        infer_initials,
-        symbols,
-        phonetics,
-        numerics,
-        consolidate,
-        rewrite,
-    )
 }

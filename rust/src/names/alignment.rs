@@ -12,7 +12,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use pyo3::prelude::*;
 use pyo3::types::{PyFloat, PyString, PyTuple};
 
-use crate::names::part::NamePart;
+use crate::names::python::PyNamePart as NamePart;
 use crate::names::symbol::Symbol;
 
 /// One unit of name-comparison evidence.

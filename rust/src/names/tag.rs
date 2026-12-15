@@ -200,7 +200,7 @@ impl NamePartTag {
     }
 
     /// Position in [`NAME_TAGS_ORDER`] — used as the sort key in
-    /// [`crate::names::part::NamePart::tag_sort`]. Infallible; every
+    /// the Python `NamePart.tag_sort` method. Infallible; every
     /// variant is in the order array.
     ///
     /// STOP collapses onto UNSET's index. Stopword-tagged particles

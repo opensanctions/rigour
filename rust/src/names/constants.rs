@@ -9,13 +9,13 @@
 //! name-shaped.
 
 /// Upper bound on name-part count for the bitmask-based symbol
-/// pairing in [`crate::names::pairing`]. Inputs beyond this
+/// pairing in `crate::names::pairing`. Inputs beyond this
 /// short-circuit to the empty-only fallback; coverage tracking needs
 /// to fit in a `u64`.
 pub const MAX_PARTS: usize = 64;
 
 /// Per-side character cap for the character-level edit-distance DP in
-/// [`crate::names::compare`]. The cost matrix is `O(left·right)`, so
+/// `crate::names::compare`. The cost matrix is `O(left·right)`, so
 /// an uncapped pair of long strings allocates hundreds of MB and
 /// seconds of CPU on a single call. Python reads it as
 /// `rigour.env.MAX_NAME_LENGTH`, so both surfaces truncate alike.

@@ -40,7 +40,7 @@
 use pyo3::prelude::*;
 
 use crate::names::constants::MAX_NAME_LENGTH;
-use crate::names::part::{NamePart, tag_sort_parts};
+use crate::names::python::{PyNamePart as NamePart, tag_sort_parts};
 use crate::names::tag::NamePartTag;
 use crate::text::distance::damerau_levenshtein_cutoff;
 
