@@ -28,9 +28,19 @@ use crate::text::translit::{maybe_ascii, should_ascii};
 /// Pick the best display name from a bag of multi-script aliases.
 /// Returns `None` iff no usable name survives filtering.
 pub fn pick_name(names: &[&str]) -> Option<String> {
-    // Sort at intake — determinism across input reorder.
-    let mut sorted: Vec<&str> = names.to_vec();
-    sorted.sort();
+    // Count input occurrences, including duplicates. A Latin-dominant
+    // name necessarily contains letters, so it survives trimming and folding.
+    let mut scored: Vec<_> = names
+        .iter()
+        .map(|&name| (name, latin_share(name)))
+        .collect();
+    let mut latin_names = scored.iter().filter(|(_, share)| *share > 0.85);
+    if let (Some(&(name, _)), None) = (latin_names.next(), latin_names.next()) {
+        return Some(name.to_string());
+    }
+
+    // Keep ranking independent of input order and reuse the scores as weights.
+    scored.sort_by_key(|&(name, _)| name);
 
     // Cross-script reinforcement is only useful when the input bag
     // spans multiple scripts — it's what lets a Latin "Putin" and a
@@ -45,7 +55,7 @@ pub fn pick_name(names: &[&str]) -> Option<String> {
     // (Han, Arabic, Hebrew, Devanagari, etc.) stay as their own form
     // cluster.
     let mut all_scripts: HashSet<&'static str> = HashSet::new();
-    for name in &sorted {
+    for &(name, _) in &scored {
         for script in text_scripts(name) {
             all_scripts.insert(script);
         }
@@ -64,9 +74,6 @@ pub fn pick_name(names: &[&str]) -> Option<String> {
     // case-quality scoring directly on the real inputs.
     let mut form_candidates: HashMap<String, Vec<String>> = HashMap::new();
 
-    // Track Latin-dominant surfaces for the single-Latin short-circuit.
-    let mut latin_names: Vec<String> = Vec::new();
-
     // Memoise `maybe_ascii` per form. Cache scope is per-call —
     // inside one `pick_name` the same form appears many times when
     // inputs repeat (OpenSanctions entities typically have 2–20
@@ -75,16 +82,12 @@ pub fn pick_name(names: &[&str]) -> Option<String> {
     // repetition.
     let mut norm_cache: HashMap<String, Option<String>> = HashMap::new();
 
-    for name in &sorted {
+    for (name, latin_shr) in scored {
         let form = casefold(name.trim());
         if form.is_empty() {
             continue;
         }
 
-        let latin_shr = latin_share(name);
-        if latin_shr > 0.85 {
-            latin_names.push((*name).to_string());
-        }
         let weight = 1.0 + latin_shr;
 
         add_weight(
@@ -96,7 +99,7 @@ pub fn pick_name(names: &[&str]) -> Option<String> {
         );
         push_unique(
             form_candidates.entry(form.clone()).or_default(),
-            (*name).to_string(),
+            name.to_string(),
         );
 
         if cross_script && should_ascii(&form) {
@@ -120,17 +123,10 @@ pub fn pick_name(names: &[&str]) -> Option<String> {
                 // key from the direct form — otherwise we'd
                 // double-record the same input in the same bucket.
                 if norm != form {
-                    push_unique(
-                        form_candidates.entry(norm).or_default(),
-                        (*name).to_string(),
-                    );
+                    push_unique(form_candidates.entry(norm).or_default(), name.to_string());
                 }
             }
         }
-    }
-
-    if latin_names.len() == 1 {
-        return Some(latin_names.into_iter().next().unwrap());
     }
 
     // Rank forms by weighted Levenshtein centroid.
@@ -430,6 +426,25 @@ mod tests {
         ])
         .unwrap();
         assert!(got.contains("Putin"), "got {got:?}");
+    }
+
+    #[test]
+    fn pick_name_single_latin_occurrence() {
+        // The last letter is Cyrillic. The original spelling and spaces survive.
+        let mixed = "  Andrе  ";
+        assert_eq!(
+            pick_name(&["Иван", "", mixed, "Иванов"]).as_deref(),
+            Some(mixed)
+        );
+        // Exactly 85% Latin falls through to ranking, as do repeated inputs.
+        assert_eq!(
+            pick_name(&["abcdefghijklmnopq漢漢漢", "Иван", "Иванов"]).as_deref(),
+            Some("Иванов")
+        );
+        assert_eq!(
+            pick_name(&["X", "Иван", "Иванов", "X"]).as_deref(),
+            Some("Иван")
+        );
     }
 
     #[test]
