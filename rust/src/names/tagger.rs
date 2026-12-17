@@ -12,17 +12,12 @@
 //                                 (person only, via names::person_names)
 //
 // Each source contributes to a `HashMap<String, Vec<Symbol>>` that
-// seeds `Needles<Vec<Symbol>>`. Aliases are normalised with the
-// caller's `Normalize` flags before insertion — callers must
-// normalise runtime input with the same flags. Overlapping match
-// iteration emits every recognised phrase as an independent
-// `(matched_phrase, Symbol)` pair.
-//
-// Flag-keyed cache: one compiled Tagger per `(TaggerKind, Normalize)`
-// combination, same shape as the org_types Replacer cache.
+// seeds `Needles<Vec<Symbol>>`. Each kind of tagger is built once,
+// on first use. Overlapping matches emit every recognised phrase
+// as an independent `(matched_phrase, Symbol)` pair.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, LazyLock, RwLock};
+use std::sync::LazyLock;
 
 use crate::names::org_types;
 use crate::names::person_names;
@@ -32,6 +27,20 @@ use crate::territories;
 use crate::text::matcher::Needles;
 use crate::text::normalize::{Cleanup, Normalize, normalize};
 use crate::text::ordinals;
+
+/// Normalise-flag combination for the tagger's alias set.
+///
+/// Must match the shape of `Name.norm_form` on the haystack side
+/// so the AC automaton's needles line up with the text it's
+/// searching. `NAME` runs `tokenize_name + ' '.join` as the final
+/// pipeline step, which subsumes `SQUASH_SPACES`, Unicode-category
+/// handling and skip-char deletion.
+///
+/// No `Cleanup` accepted: `tokenize_name` already handles Unicode
+/// categories, and `Cleanup::Strong` would drop Lm/Mc characters
+/// (CJK / combining marks) the haystack keeps, breaking matches
+/// on non-Latin scripts.
+const TAGGER_FLAGS: Normalize = Normalize::CASEFOLD.union(Normalize::NAME);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum TaggerKind {
@@ -70,35 +79,18 @@ impl Tagger {
 
 /// Builder state — accumulate phrase → symbols entries as we walk
 /// every data source, dedup-friendly via Vec append.
+#[derive(Default)]
 struct Builder {
-    flags: Normalize,
     mapping: HashMap<String, Vec<Symbol>>,
 }
 
 impl Builder {
-    fn new(flags: Normalize) -> Self {
-        Self {
-            flags,
-            mapping: HashMap::new(),
-        }
-    }
-
-    fn norm(&self, s: &str) -> Option<String> {
-        // Plain caller-driven normalization. To match the Python
-        // haystack shape
-        //   Name.norm_form = " ".join(tokenize_name(casefold(original)))
-        // callers pass `Normalize::CASEFOLD | Normalize::NAME` — the
-        // `NAME` flag runs `tokenize_name + ' '.join` as the final
-        // pipeline step. No Cleanup is applied: tokenize_name subsumes
-        // its role (Unicode-category handling + skip-char deletion)
-        // and the runtime haystack never goes through `Cleanup::Strong`
-        // either — applying it here would drop chars the haystack
-        // keeps (CJK Lm, Mc), breaking matches.
-        normalize(s, self.flags, Cleanup::Noop)
+    fn norm(s: &str) -> Option<String> {
+        normalize(s, TAGGER_FLAGS, Cleanup::Noop)
     }
 
     fn add(&mut self, alias: &str, symbol: &Symbol) {
-        let Some(key) = self.norm(alias) else {
+        let Some(key) = Self::norm(alias) else {
             return;
         };
         if key.is_empty() {
@@ -130,8 +122,8 @@ fn add_common_symbols(b: &mut Builder) {
     }
 }
 
-fn build_org_tagger(flags: Normalize) -> Tagger {
-    let mut b = Builder::new(flags);
+fn build_org_tagger() -> Tagger {
+    let mut b = Builder::default();
     add_common_symbols(&mut b);
 
     let syms = name_symbols::data();
@@ -200,8 +192,8 @@ fn build_org_tagger(flags: Normalize) -> Tagger {
     b.finish()
 }
 
-fn build_person_tagger(flags: Normalize) -> Tagger {
-    let mut b = Builder::new(flags);
+fn build_person_tagger() -> Tagger {
+    let mut b = Builder::default();
     add_common_symbols(&mut b);
 
     let syms = name_symbols::data();
@@ -251,7 +243,7 @@ fn build_person_tagger(flags: Normalize) -> Tagger {
 
         let mut normed: std::collections::HashSet<String> = std::collections::HashSet::new();
         for alias in forms_raw.split(", ") {
-            if let Some(k) = b.norm(alias) {
+            if let Some(k) = Builder::norm(alias) {
                 if !k.is_empty() {
                     normed.insert(k);
                 }
@@ -271,34 +263,35 @@ fn build_person_tagger(flags: Normalize) -> Tagger {
     b.finish()
 }
 
-type TaggerCache = RwLock<HashMap<(TaggerKind, Normalize), Arc<Tagger>>>;
+static ORG_TAGGER: LazyLock<Tagger> = LazyLock::new(build_org_tagger);
+static PERSON_TAGGER: LazyLock<Tagger> = LazyLock::new(build_person_tagger);
 
-static TAGGER_CACHE: LazyLock<TaggerCache> = LazyLock::new(|| RwLock::new(HashMap::new()));
-
-pub fn get_tagger(kind: TaggerKind, flags: Normalize) -> Arc<Tagger> {
-    let key = (kind, flags);
-    if let Some(existing) = TAGGER_CACHE.read().unwrap().get(&key) {
-        return existing.clone();
+pub fn get_tagger(kind: TaggerKind) -> &'static Tagger {
+    match kind {
+        TaggerKind::Org => &ORG_TAGGER,
+        TaggerKind::Person => &PERSON_TAGGER,
     }
-    let built = Arc::new(match kind {
-        TaggerKind::Org => build_org_tagger(flags),
-        TaggerKind::Person => build_person_tagger(flags),
-    });
-    let mut writer = TAGGER_CACHE.write().unwrap();
-    Arc::clone(writer.entry(key).or_insert(built))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    // Test-local flag combination; production uses
-    // `analyze::TAGGER_FLAGS` (CASEFOLD | NAME).
-    const FLAGS: Normalize = Normalize::CASEFOLD.union(Normalize::SQUASH_SPACES);
+    #[test]
+    fn aliases_are_tokenised_like_names() {
+        let mut builder = Builder::default();
+        let symbol = Symbol::from_str(SymbolCategory::SYMBOL, "ACME");
+        builder.add("Acme-Group", &symbol);
+        let tagger = builder.finish();
+        assert_eq!(
+            tagger.tag("acme group"),
+            vec![("acme group".into(), symbol)]
+        );
+    }
 
     #[test]
     fn org_tagger_matches_ordinals() {
-        let tagger = get_tagger(TaggerKind::Org, FLAGS);
+        let tagger = get_tagger(TaggerKind::Org);
         let matches = tagger.tag("acme number one limited");
         assert!(
             matches
@@ -311,7 +304,7 @@ mod tests {
 
     #[test]
     fn org_tagger_matches_org_class() {
-        let tagger = get_tagger(TaggerKind::Org, FLAGS);
+        let tagger = get_tagger(TaggerKind::Org);
         // "aktiengesellschaft" should map to ORG_CLASS (via generic=JSC).
         let matches = tagger.tag("siemens aktiengesellschaft");
         assert!(
@@ -328,7 +321,7 @@ mod tests {
         // "free zone establishment" is an alias of display "FZE"
         // (generic LLC): class evidence must not depend on whether the
         // compare-rewrite ran first.
-        let tagger = get_tagger(TaggerKind::Org, FLAGS);
+        let tagger = get_tagger(TaggerKind::Org);
         let matches = tagger.tag("acme free zone establishment");
         assert!(
             matches
@@ -352,7 +345,7 @@ mod tests {
     fn org_tagger_tags_aliases_of_removal_specs() {
         // This spec has `compare: ""` (removed from comparison keys) but
         // `generic: SOE`; removal and class evidence are independent.
-        let tagger = get_tagger(TaggerKind::Org, FLAGS);
+        let tagger = get_tagger(TaggerKind::Org);
         let matches = tagger.tag("federal state budgetary institution rosgeolfond");
         assert!(
             matches
@@ -365,7 +358,7 @@ mod tests {
 
     #[test]
     fn person_tagger_matches_corpus_name() {
-        let tagger = get_tagger(TaggerKind::Person, FLAGS);
+        let tagger = get_tagger(TaggerKind::Person);
         let matches = tagger.tag("john smith");
         assert!(
             matches
@@ -377,17 +370,17 @@ mod tests {
     }
 
     #[test]
-    fn cache_returns_same_arc() {
-        let a = get_tagger(TaggerKind::Org, FLAGS);
-        let b = get_tagger(TaggerKind::Org, FLAGS);
-        assert!(Arc::ptr_eq(&a, &b));
+    fn reuses_tagger_for_same_kind() {
+        let a = get_tagger(TaggerKind::Org);
+        let b = get_tagger(TaggerKind::Org);
+        assert!(std::ptr::eq(a, b));
     }
 
     #[test]
-    fn cache_distinguishes_kind() {
-        let org = get_tagger(TaggerKind::Org, FLAGS);
-        let person = get_tagger(TaggerKind::Person, FLAGS);
-        assert!(!Arc::ptr_eq(&org, &person));
+    fn different_kinds_have_distinct_taggers() {
+        let org = get_tagger(TaggerKind::Org);
+        let person = get_tagger(TaggerKind::Person);
+        assert!(!std::ptr::eq(org, person));
     }
 
     #[test]
@@ -396,7 +389,7 @@ mod tests {
         // plus several NAME:Qxxx entries from the person-names corpus).
         // Without the dedupe in `tag`, the AC iteration would emit
         // 2 × K identical `(phrase, symbol)` pairs for it.
-        let tagger = get_tagger(TaggerKind::Person, FLAGS);
+        let tagger = get_tagger(TaggerKind::Person);
         let matches = tagger.tag("isa bin tarif al bin ali");
         let distinct: HashSet<_> = matches.iter().cloned().collect();
         assert_eq!(

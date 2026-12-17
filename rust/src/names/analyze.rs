@@ -39,20 +39,6 @@ use crate::text::normalize::{Cleanup, Normalize, casefold, normalize};
 use crate::text::stopwords::stopwords_list;
 use crate::text::tokenize::tokenize_name;
 
-/// Normalise-flag combination for the tagger's alias set.
-///
-/// Must match the shape of `Name.norm_form` on the haystack side
-/// so the AC automaton's needles line up with the text it's
-/// searching. `NAME` runs `tokenize_name + ' '.join` as the final
-/// pipeline step, which subsumes `SQUASH_SPACES`, Unicode-category
-/// handling and skip-char deletion.
-///
-/// No `Cleanup` accepted: `tokenize_name` already handles Unicode
-/// categories, and `Cleanup::Strong` would drop Lm/Mc characters
-/// (CJK / combining marks) the haystack keeps, breaking matches
-/// on non-Latin scripts.
-const TAGGER_FLAGS: Normalize = Normalize::CASEFOLD.union(Normalize::NAME);
-
 /// Minimum total `form` char count of an `ORG_CLASS` span before
 /// it can promote an `ENT` Name to `ORG`.
 ///
@@ -211,7 +197,7 @@ fn apply_initials(name: &mut Name, infer_initials: bool) {
 }
 
 fn apply_tagger(name: &mut Name, kind: TaggerKind) {
-    for (phrase, symbol) in get_tagger(kind, TAGGER_FLAGS).tag(&name.norm_form) {
+    for (phrase, symbol) in get_tagger(kind).tag(&name.norm_form) {
         name.apply_phrase(&phrase, symbol);
     }
 }

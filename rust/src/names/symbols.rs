@@ -5,9 +5,8 @@
 // object where the group_key becomes the `Symbol.id` (uppercased by
 // the tagger) and the aliases become needles in the AC automaton.
 //
-// No resident static: the only consumers,
-// `names::tagger::build_{org,person}_tagger`, are cached in
-// `TAGGER_CACHE`.
+// Each tagger reads this data once on first use. Only the compiled
+// taggers stay resident.
 
 use serde::Deserialize;
 use std::collections::HashMap;

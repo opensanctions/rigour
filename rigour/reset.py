@@ -19,10 +19,8 @@ from rigour.text.distance import jaro_winkler, levenshtein
 from rigour.text.phonetics import metaphone, soundex
 from rigour.text.scripts import codepoint_script
 
-# Tagger caches live Rust-side, keyed on (TaggerKind, Normalize,
-# Cleanup) in a process-lifetime RwLock<HashMap>. There's no
-# Python-side handle to reset; the built automata stay until process
-# exit. Same shape as the org_types Replacer cache.
+# Rust builds the person and organisation taggers independently on
+# first use. Both live until process exit and are unaffected by reset.
 
 
 def reset_caches() -> None:

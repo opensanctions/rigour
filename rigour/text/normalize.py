@@ -19,16 +19,15 @@ with different lifecycles:
    `normalize(text, flags, cleanup)` on a single runtime string and
    passes the result downstream. This is what this module does
    directly.
-2. **Reference-data normalisation.** A lookup/tagger function (e.g.
-   [replace_org_types_compare][rigour.names.org_types.replace_org_types_compare],
-   or the AC tagger inside
-   [analyze_names][rigour.names.analyze_names]) builds an internal
-   regex/automaton from static YAML data (aliases, stopwords, AC
-   patterns) and uses `normalize_flags` + `cleanup` to decide how
-   that static data gets normalised at build time. The caller is
-   expected to normalise its runtime input with the *same* flags
-   before calling. Functions in this bucket cache one compiled
-   automaton per distinct flag combination.
+2. **Reference-data normalisation.** Matchers normalise their aliases
+   to match the form of the input text.
+   [replace_org_types_compare][rigour.names.org_types.replace_org_types_compare]
+   caches one automaton per combination of `normalize_flags` and
+   `cleanup`. Callers should normalise their input with the same settings.
+   [analyze_names][rigour.names.analyze_names] builds its person and
+   organisation taggers once each on first use. Both use
+   `Normalize.CASEFOLD | Normalize.NAME` with `Cleanup.Noop` to match
+   the tokenised names.
 
 ## Pipeline order
 
