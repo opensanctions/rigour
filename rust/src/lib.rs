@@ -225,6 +225,27 @@ fn py_extract_org_types(
     names::org_types::extract(text, flags, cleanup, generic)
 }
 
+#[cfg(feature = "python")]
+#[pyfunction]
+#[pyo3(name = "remove_person_prefixes")]
+fn py_remove_person_prefixes(name: &str) -> String {
+    names::prefix::remove_person_prefixes(name)
+}
+
+#[cfg(feature = "python")]
+#[pyfunction]
+#[pyo3(name = "remove_org_prefixes")]
+fn py_remove_org_prefixes(name: &str) -> String {
+    names::prefix::remove_org_prefixes(name)
+}
+
+#[cfg(feature = "python")]
+#[pyfunction]
+#[pyo3(name = "remove_obj_prefixes")]
+fn py_remove_obj_prefixes(name: &str) -> String {
+    names::prefix::remove_obj_prefixes(name)
+}
+
 // Resource accessors — plain `list[str]` / `dict` returners that
 // Python modules read once at import time. Naming convention:
 // `<name>_list` for flat-list accessors, `<name>_dict` for dict-shaped.
@@ -247,27 +268,6 @@ fn py_nullwords_list() -> Vec<String> {
 #[pyo3(name = "nullplaces_list")]
 fn py_nullplaces_list() -> Vec<String> {
     text::stopwords::nullplaces_list()
-}
-
-#[cfg(feature = "python")]
-#[pyfunction]
-#[pyo3(name = "person_name_prefixes_list")]
-fn py_person_name_prefixes_list() -> Vec<String> {
-    names::stopwords::person_name_prefixes_list()
-}
-
-#[cfg(feature = "python")]
-#[pyfunction]
-#[pyo3(name = "org_name_prefixes_list")]
-fn py_org_name_prefixes_list() -> Vec<String> {
-    names::stopwords::org_name_prefixes_list()
-}
-
-#[cfg(feature = "python")]
-#[pyfunction]
-#[pyo3(name = "obj_name_prefixes_list")]
-fn py_obj_name_prefixes_list() -> Vec<String> {
-    names::stopwords::obj_name_prefixes_list()
 }
 
 #[cfg(feature = "python")]
@@ -332,12 +332,12 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(py_replace_org_types_display, m)?)?;
     m.add_function(wrap_pyfunction!(py_remove_org_types, m)?)?;
     m.add_function(wrap_pyfunction!(py_extract_org_types, m)?)?;
+    m.add_function(wrap_pyfunction!(py_remove_person_prefixes, m)?)?;
+    m.add_function(wrap_pyfunction!(py_remove_org_prefixes, m)?)?;
+    m.add_function(wrap_pyfunction!(py_remove_obj_prefixes, m)?)?;
     m.add_function(wrap_pyfunction!(py_stopwords_list, m)?)?;
     m.add_function(wrap_pyfunction!(py_nullwords_list, m)?)?;
     m.add_function(wrap_pyfunction!(py_nullplaces_list, m)?)?;
-    m.add_function(wrap_pyfunction!(py_person_name_prefixes_list, m)?)?;
-    m.add_function(wrap_pyfunction!(py_org_name_prefixes_list, m)?)?;
-    m.add_function(wrap_pyfunction!(py_obj_name_prefixes_list, m)?)?;
     m.add_function(wrap_pyfunction!(py_name_split_phrases_dict, m)?)?;
     m.add_function(wrap_pyfunction!(py_generic_person_names_list, m)?)?;
     m.add_function(wrap_pyfunction!(py_ordinals_dict, m)?)?;

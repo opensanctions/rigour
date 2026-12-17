@@ -1,11 +1,5 @@
-// Rust-side ownership of `resources/names/stopwords.yml` → exposes
-// four flat wordlists and the grouped split phrases to Python. The YAML file's name is misleading
-// (contents are prefixes + split phrases + generic full names, not
-// stopwords); kept for now to minimise diff.
-//
-// Python consumers:
-//   - `rigour.names.prefix` — reads `person_name_prefixes_list`,
-//     `org_name_prefixes_list`, `obj_name_prefixes_list`.
+// Consumers of `resources/names/stopwords.yml`:
+//   - `names::prefix` builds the three prefix regexes in Rust.
 //   - `rigour.names.split_phrases` — reads `name_split_phrases_dict`.
 //   - `rigour.names.check` — reads `generic_person_names_list`.
 

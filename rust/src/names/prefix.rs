@@ -11,16 +11,16 @@ use crate::names::stopwords::{
 };
 
 fn build_prefix_regex(prefixes: &[String]) -> Regex {
-    // Escape alternatives, join with `|`, wrap in the Python-compatible
-    // anchored shape: `^\W*((alt|alt|...)\.?\s+)*`. Matches an optional
-    // leading punctuation run, then zero-or-more prefix tokens each
-    // followed by an optional `.` and required whitespace.
+    // Strip leading punctuation, then any prefixes followed by an
+    // optional dot and required whitespace. Python's \s also includes
+    // U+001C–U+001F, like squash_action. Match these separators here
+    // so the remainder of the name keeps its original spacing.
     let joined = prefixes
         .iter()
         .map(|p| regex::escape(p))
         .collect::<Vec<_>>()
         .join("|");
-    let pattern = format!(r"(?i)^\W*(({})\.?\s+)*", joined);
+    let pattern = format!(r"(?i)^\W*(({})\.?[\s\x1C-\x1F]+)*", joined);
     Regex::new(&pattern).expect("prefix regex compiles")
 }
 
@@ -75,12 +75,20 @@ mod tests {
             (remove_obj_prefixes, "M/T Oceanic", "Oceanic"),
             (remove_obj_prefixes, "mt oceanic", "oceanic"),
             (remove_obj_prefixes, "SS Oceanic", "Oceanic"),
-            // A prefix must end at a word boundary.
+            // A prefix must be followed by whitespace.
             (remove_obj_prefixes, "Mtwara Dawn", "Mtwara Dawn"),
             (remove_obj_prefixes, "Ssangyong Star", "Ssangyong Star"),
         ];
         for (remove, input, expected) in cases {
             assert_eq!(remove(input), expected, "{input:?}");
+        }
+    }
+
+    #[test]
+    fn information_separators_count_as_whitespace() {
+        for separator in '\x1c'..='\x1f' {
+            let name = format!("Dr.{separator}Anne   Marie");
+            assert_eq!(remove_person_prefixes(&name), "Anne   Marie");
         }
     }
 }

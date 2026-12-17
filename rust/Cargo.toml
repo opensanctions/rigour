@@ -59,11 +59,7 @@ lru = "0.19"
 # filter is cheap.
 aho-corasick = "1"
 
-# `regex` crate — used by `names::prefix` for the anchored
-# case-insensitive prefix-alternation pattern that Python's
-# `_build_prefix_regex` compiles. The pattern has no lookaround so
-# `regex` is a fit; one compiled `Regex` per prefix set, cached in a
-# LazyLock.
+# names::prefix caches one anchored, case-insensitive regex per prefix set.
 regex = "1"
 
 # Serde + serde_json for reading the committed JSON data artifacts

@@ -31,12 +31,9 @@ def _sorted_unique_norm(values: list[str]) -> list[str]:
 def generate_name_stopwords_file() -> None:
     """Emit `rust/data/names/stopwords.json` — an object of sorted
     de-duplicated normalised string lists, except `name_split_phrases`,
-    which maps each group (`alias`, `former`) to such a list. Consumed
-    by the Rust-side `person_name_prefixes_list` /
-    `org_name_prefixes_list` / `obj_name_prefixes_list` /
-    `name_split_phrases_dict` / `generic_person_names_list` accessors,
-    which `rigour/names/{prefix,split_phrases,check}.py` read at import
-    time."""
+    which maps each group (`alias`, `former`) to such a list. Rust uses
+    the prefix lists directly and exposes split phrases and generic
+    person names to Python."""
     stopwords_path = RESOURCES_PATH / "names" / "stopwords.yml"
     with open(stopwords_path, "r", encoding="utf-8") as ufh:
         name_data: dict[str, Any] = yaml.safe_load(ufh.read())
