@@ -167,8 +167,11 @@ def test_ent_upgrade_routing(
     [
         (ORG, "Siemens Aktiengesellschaft", True, "siemens ag", "Siemens Aktiengesellschaft"),
         (ORG, "The Siemens Aktiengesellschaft", True, "siemens ag", "The Siemens Aktiengesellschaft"),
+        (ORG, "The\x1dSiemens Aktiengesellschaft", True, "siemens ag", "The\x1dSiemens Aktiengesellschaft"),
         (PER, "Mr. John Smith", True, "john smith", "John Smith"),
+        (PER, "Dr.\x1cAnne   Marie", True, "anne   marie", "Anne   Marie"),
         (NameTypeTag.OBJ, "M/V Oceanic", True, "oceanic", "M/V Oceanic"),
+        (NameTypeTag.OBJ, "M/V\x1eOceanic", True, "oceanic", "M/V\x1eOceanic"),
         (NameTypeTag.OBJ, "M/V Oceanic", False, "m/v oceanic", "M/V Oceanic"),
     ],
 )

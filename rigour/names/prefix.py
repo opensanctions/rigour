@@ -1,31 +1,6 @@
-import re
-from functools import cache
-
-from rigour._core import (
-    obj_name_prefixes_list,
-    org_name_prefixes_list,
-    person_name_prefixes_list,
-)
-
-
-def _build_prefix_regex(prefixes: list[str]) -> re.Pattern[str]:
-    escaped = "|".join(re.escape(p) for p in prefixes)
-    return re.compile(r"^\W*((%s)\.?\s+)*" % escaped, re.IGNORECASE | re.UNICODE)
-
-
-@cache
-def _person_prefix_regex() -> re.Pattern[str]:
-    return _build_prefix_regex(person_name_prefixes_list())
-
-
-@cache
-def _org_prefix_regex() -> re.Pattern[str]:
-    return _build_prefix_regex(org_name_prefixes_list())
-
-
-@cache
-def _obj_prefix_regex() -> re.Pattern[str]:
-    return _build_prefix_regex(obj_name_prefixes_list())
+from rigour._core import remove_obj_prefixes as _remove_obj_prefixes
+from rigour._core import remove_org_prefixes as _remove_org_prefixes
+from rigour._core import remove_person_prefixes as _remove_person_prefixes
 
 
 def remove_person_prefixes(name: str) -> str:
@@ -34,17 +9,16 @@ def remove_person_prefixes(name: str) -> str:
     Drops `"Mr."`, `"Mrs."`, `"Dr."`, `"Lady"`, etc. so honorifics
     don't contaminate part alignment in matching or token-bag
     comparison. The list is data-driven from
-    `resources/names/stopwords.yml::PERSON_NAME_PREFIXES`,
-    surfaced via `rigour._core.person_name_prefixes_list`.
+    `resources/names/stopwords.yml::PERSON_NAME_PREFIXES`.
 
     Args:
         name: A person name string.
 
     Returns:
-        The name with any leading honorific(s) removed. Idempotent
-        for inputs that don't start with a known prefix.
+        The name with leading punctuation, whitespace and honorifics
+        removed. The remainder is returned verbatim.
     """
-    return _person_prefix_regex().sub("", name)
+    return _remove_person_prefixes(name)
 
 
 def remove_org_prefixes(name: str) -> str:
@@ -61,7 +35,7 @@ def remove_org_prefixes(name: str) -> str:
     Returns:
         The name with any leading article-prefix(es) removed.
     """
-    return _org_prefix_regex().sub("", name)
+    return _remove_org_prefixes(name)
 
 
 def remove_obj_prefixes(name: str) -> str:
@@ -79,4 +53,4 @@ def remove_obj_prefixes(name: str) -> str:
     Returns:
         The name with any leading prefix(es) removed.
     """
-    return _obj_prefix_regex().sub("", name)
+    return _remove_obj_prefixes(name)
