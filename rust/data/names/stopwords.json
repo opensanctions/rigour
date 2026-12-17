@@ -29,27 +29,36 @@
     "أبو عائشة",
     "أبو عبد الله"
   ],
-  "name_split_phrases": [
-    "A.K.A",
-    "A/K/A",
-    "F/K/A",
-    "a.k.a",
-    "a.k.a.",
-    "a/k/a",
-    "aka/dba",
-    "also known as",
-    "d/b/a",
-    "dba",
-    "doing business as",
-    "earlier known as",
-    "f/k/a",
-    "former",
-    "formerly",
-    "formerly known as",
-    "presently known as",
-    "previously known as",
-    "trading as"
-  ],
+  "name_split_phrases": {
+    "alias": [
+      "a.k.a",
+      "a.k.a.",
+      "a/k/a",
+      "aka/dba",
+      "also known as",
+      "d.b.a",
+      "d.b.a.",
+      "d/b/a",
+      "dba",
+      "doing business as",
+      "presently known as",
+      "t/a",
+      "trading as"
+    ],
+    "former": [
+      "earlier known as",
+      "f.k.a",
+      "f.k.a.",
+      "f.n.a",
+      "f.n.a.",
+      "f/k/a",
+      "f/n/a",
+      "fka",
+      "formerly",
+      "formerly known as",
+      "previously known as"
+    ]
+  },
   "obj_name_prefixes": [
     "M T",
     "M V",

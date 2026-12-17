@@ -186,27 +186,36 @@ OBJ_NAME_PREFIXES:
   - M T
   - SS
 # Terms used to indicate the need for splitting a name, e.g. when multiple names are in a single string.
+# Matching is case-insensitive, so list every punctuation variant in lower case only.
 NAME_SPLIT_PHRASES:
-  # aliases/alternative names including old names
-  - "also known as"
-  - "a.k.a"
-  - "a.k.a."
-  - "A.K.A"
-  - "a/k/a"
-  - "A/K/A"
-  - "dba"
-  - "d/b/a"
-  - "aka/dba"
-  - "doing business as"
-  - "earlier known as"
-  - "formerly known as"
-  - "f/k/a"
-  - "F/K/A"
-  - "former"
-  - "formerly"
-  - "presently known as"
-  - "previously known as"
-  - "trading as"
+  # A name the entity also uses now.
+  alias:
+    - "also known as"
+    - "a.k.a"
+    - "a.k.a."
+    - "a/k/a"
+    - "aka/dba"
+    - "doing business as"
+    - "d.b.a"
+    - "d.b.a."
+    - "d/b/a"
+    - "dba"
+    - "trading as"
+    - "t/a"
+    - "presently known as"
+  # A name the entity used before.
+  former:
+    - "formerly known as"
+    - "formerly"
+    - "earlier known as"
+    - "previously known as"
+    - "f.k.a"
+    - "f.k.a."
+    - "f/k/a"
+    - "fka"
+    - "f.n.a"
+    - "f.n.a."
+    - "f/n/a"
 # These are names that often occur as full names of people and may need to be moved to an `alias` or `weakAlias` field during data cleaning.
 GENERIC_PERSON_NAMES:
   - abu anas
