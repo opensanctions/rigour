@@ -3,6 +3,10 @@ org_symbols:
   # partially derived from OpenSanctions name data. The idea is to provide mappings between different
   # spellings, languages and other variations of the same term. This can be used as a matching
   # mechanism that circumvents the need for fuzzy matching or other complex algorithms.
+  #
+  # Aliases must be the words used in organisation names, not generic translations: pick the
+  # sense a business registry would use (a "group" of companies, not of birds) and leave out
+  # words with a common meaning outside company names.
   co:
     - company
     - сompany # Homoglyph, first letter is Cyrillic
@@ -2380,7 +2384,6 @@ org_domains:
     - 煤業 # Chinese (traditional)
     - 矿产 # Chinese (simplified)
     - 礦產 # Chinese (traditional)
-    - mine
     - рудник # Russian, Ukrainian
     - kopalnia # Polish
     - 矿山 # Chinese (simplified)
@@ -3769,10 +3772,8 @@ org_domains:
     - Центральное разведывательное управление
   interior:
     - internal affairs
-    - interior # English, Spanish, Portuguese
     - внутренних дел # Russian
     - внутрішніх справ # Ukrainian
-    - intérieur # French
     - innern # German
     - binnenlandse zaken # Dutch
     - inrikes # Swedish
@@ -3865,7 +3866,6 @@ org_domains:
     - miedź # Polish
     - bakır # Turkish
     - 铜业 # Chinese (simplified), copper industry
-    - 銅 # Japanese, Chinese (traditional)
     - 구리 # Korean
     - نحاس # Arabic
   exploration:
@@ -3889,7 +3889,6 @@ org_domains:
     - ganadería # Spanish
     - pecuária # Portuguese
     - veeteelt # Dutch
-    - hodowla # Polish
     - hayvancılık # Turkish
     - 畜牧 # Chinese (simplified)
     - 畜産 # Japanese
