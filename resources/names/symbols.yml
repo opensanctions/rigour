@@ -1148,6 +1148,17 @@ org_symbols:
     - regionala
     - regionali
     - regionales
+    - county
+    - counties
+    - округ # Russian
+    - округа # Russian
+    - округе # Russian
+    - powiat # Polish
+    - powiatowy # Polish
+    - megye # Hungarian
+    - maakond # Estonian
+    - län # Swedish
+    - fylke # Norwegian
   named:
     - im
     - имени
@@ -1502,6 +1513,16 @@ org_symbols:
     - 分公司 # Chinese (simplified & traditional)
     - 分行 # Chinese (simplified & traditional)
     - 支行 # Chinese (simplified & traditional)
+    - отделение # Russian
+    - відділення # Ukrainian
+    - sucursal # Spanish, Portuguese
+    - succursale # French
+    - oddział # Polish
+    - şube # Turkish
+    - filial # Swedish, Norwegian, Danish, Spanish
+    - 지점 # Korean
+    - 支店 # Japanese
+    - فرع # Arabic
 
 # Domains are a sibling category to symbols: common term groups with translations, abbreviations, and variations.
 # While symbols describe extremely common and non-meaningful words (like "company" or "group"), domains are
@@ -1772,6 +1793,15 @@ org_domains:
     - исправительная колония
     - سجن
     - 监狱
+    - исполнения наказаний # Russian, penal execution service
+    - уголовно исполнительной системы # Russian
+    - виконання покарань # Ukrainian
+    - penitenciario # Spanish
+    - penitenciária # Portuguese
+    - pénitentiaire # French
+    - strafvollzug # German
+    - więziennictwa # Polish
+    - ceza infaz # Turkish
   royal:
     - royal
     - royale
@@ -2107,6 +2137,28 @@ org_domains:
     - железнодорожный
     - rly
     - rlwy
+    - железные дороги # Russian
+    - железная дорога # Russian
+    - железной дороги # Russian
+    - залізниця # Ukrainian
+    - залізниці # Ukrainian
+    - eisenbahn # German
+    - chemin de fer # French
+    - chemins de fer # French
+    - ferrocarril # Spanish
+    - ferrocarriles # Spanish
+    - caminhos de ferro # Portuguese (European)
+    - ferrovia # Portuguese (Brazilian)
+    - spoorwegen # Dutch
+    - järnväg # Swedish
+    - jernbane # Norwegian, Danish
+    - koleje # Polish
+    - demiryolu # Turkish
+    - demiryolları # Turkish
+    - 铁路 # Chinese (simplified)
+    - 鉄道 # Japanese
+    - 철도 # Korean
+    - السكك الحديدية # Arabic
   auto:
     - auto
     - automobile
@@ -2328,6 +2380,13 @@ org_domains:
     - 煤業 # Chinese (traditional)
     - 矿产 # Chinese (simplified)
     - 礦產 # Chinese (traditional)
+    - mine
+    - рудник # Russian, Ukrainian
+    - kopalnia # Polish
+    - 矿山 # Chinese (simplified)
+    - 鉱山 # Japanese
+    - 광산 # Korean
+    - منجم # Arabic
   factory:
     - factory
     - factories
@@ -2556,6 +2615,10 @@ org_domains:
     - invesmenti
     - invt
     - 投资 # Chinese (simplified)
+    - инвест
+    - інвест # Ukrainian
+    - استثمار # Arabic
+    - الاستثمار # Arabic (definite)
   casino:
     - casino
     - cazinou
@@ -2624,6 +2687,26 @@ org_domains:
     - исследовательский
     - изучение
     - forschung
+    - научно исследовательский # Russian
+    - научно исследовательская # Russian
+    - научно исследовательское # Russian
+    - науково дослідний # Ukrainian
+    - науково дослідна # Ukrainian
+    - науково дослідне # Ukrainian
+    - nauchno issledovatelskiy # Russian (transliterated)
+    - naukovo doslidnyi # Ukrainian (transliterated)
+    - forskning # Swedish, Norwegian, Danish
+    - onderzoek # Dutch
+    - investigación # Spanish
+    - pesquisa # Portuguese
+    - badawczy # Polish
+    - araştırma # Turkish
+    - tutkimus # Finnish
+    - kutatási # Hungarian
+    - 研究 # Chinese, Japanese
+    - 연구 # Korean
+    - بحوث # Arabic
+    - الأبحاث # Arabic
   resources:
     - resources
     - resource
@@ -3684,6 +3767,160 @@ org_domains:
     - Central Intelligence Agency
     - ЦРУ
     - Центральное разведывательное управление
+  interior:
+    - internal affairs
+    - interior # English, Spanish, Portuguese
+    - внутренних дел # Russian
+    - внутрішніх справ # Ukrainian
+    - intérieur # French
+    - innern # German
+    - binnenlandse zaken # Dutch
+    - inrikes # Swedish
+    - spraw wewnętrznych # Polish
+    - içişleri # Turkish
+    - 内务 # Chinese (simplified)
+    - 内務 # Japanese
+    - 내무 # Korean
+    - الداخلية # Arabic
+  military_unit:
+    - military unit
+    - войсковая часть # Russian
+    - воинская часть # Russian
+    - військова частина # Ukrainian
+    - unité militaire # French
+    - unidad militar # Spanish
+    - unidade militar # Portuguese
+    - jednostka wojskowa # Polish
+    - askeri birlik # Turkish
+    - 部队 # Chinese (simplified)
+    - 部隊 # Japanese
+    - 부대 # Korean
+    - وحدة عسكرية # Arabic
+  developer:
+    - property developer
+    - real estate developer
+    - застройщик # Russian
+    - специализированный застройщик # Russian
+    - забудовник # Ukrainian
+    - promotora inmobiliaria # Spanish
+    - incorporadora # Portuguese (Brazilian)
+    - promoteur immobilier # French
+    - bauträger # German
+    - projektontwikkelaar # Dutch
+    - deweloper # Polish
+    - 房地产开发 # Chinese (simplified)
+  environmental_protection:
+    - environmental protection
+    - охраны окружающей среды # Russian
+    - охорони навколишнього середовища # Ukrainian
+    - umweltschutz # German
+    - protection de l'environnement # French
+    - protección ambiental # Spanish
+    - proteção ambiental # Portuguese
+    - milieubescherming # Dutch
+    - miljöskydd # Swedish
+    - miljøvern # Norwegian
+    - ochrony środowiska # Polish
+    - çevre koruma # Turkish
+    - 环境保护 # Chinese (simplified)
+    - 环保 # Chinese (simplified, short form)
+    - 環境保護 # Japanese
+    - 환경보호 # Korean
+    - حماية البيئة # Arabic
+  cement:
+    - cement
+    - цемент # Russian, Ukrainian
+    - zement # German
+    - ciment # French
+    - cemento # Spanish
+    - cimento # Portuguese
+    - cementownia # Polish (cement works)
+    - çimento # Turkish
+    - sementti # Finnish
+    - 水泥 # Chinese (simplified)
+    - セメント # Japanese
+    - 시멘트 # Korean
+    - إسمنت # Arabic
+    - اسمنت # Arabic
+  materials:
+    - materials
+    - материалы # Russian
+    - матеріали # Ukrainian
+    - materialien # German
+    - matériaux # French
+    - materiales # Spanish
+    - materiais # Portuguese
+    - materiały # Polish
+    - malzeme # Turkish
+    - 材料 # Chinese, Japanese
+    - 자재 # Korean
+  copper:
+    - copper
+    - медь # Russian
+    - медный # Russian
+    - мідь # Ukrainian
+    - kupfer # German
+    - cuivre # French
+    - cobre # Spanish, Portuguese
+    - miedź # Polish
+    - bakır # Turkish
+    - 铜业 # Chinese (simplified), copper industry
+    - 銅 # Japanese, Chinese (traditional)
+    - 구리 # Korean
+    - نحاس # Arabic
+  exploration:
+    - exploration
+    - геологоразведка # Russian
+    - геологоразведочная # Russian
+    - геологорозвідка # Ukrainian
+    - exploración # Spanish
+    - exploração # Portuguese
+    - 勘探 # Chinese (simplified)
+    - 探査 # Japanese
+    - 탐사 # Korean
+    - استكشاف # Arabic
+  livestock:
+    - animal husbandry
+    - livestock
+    - животноводство # Russian
+    - тваринництво # Ukrainian
+    - viehzucht # German
+    - élevage # French
+    - ganadería # Spanish
+    - pecuária # Portuguese
+    - veeteelt # Dutch
+    - hodowla # Polish
+    - hayvancılık # Turkish
+    - 畜牧 # Chinese (simplified)
+    - 畜産 # Japanese
+    - 축산 # Korean
+  surveying:
+    - surveying and mapping
+    - surveying
+    - геодезия и картография # Russian
+    - геодезії та картографії # Ukrainian
+    - vermessung # German
+    - topografía # Spanish
+    - geodezja # Polish
+    - 测绘 # Chinese (simplified), single word for "surveying and mapping"
+    - 測量 # Japanese
+    - 측량 # Korean
+  fuel_station:
+    - gas station
+    - filling station
+    - petrol station
+    - азс # Russian, Ukrainian
+    - автозаправочная станция # Russian
+    - tankstelle # German
+    - station service # French
+    - gasolinera # Spanish
+    - posto de combustível # Portuguese
+    - stacja paliw # Polish
+    - akaryakıt istasyonu # Turkish
+    - 加油站 # Chinese (simplified)
+    - ガソリンスタンド # Japanese
+    - 주유소 # Korean
+    - محطة وقود # Arabic
 person_symbols:
   jr:
     - "Jr"
