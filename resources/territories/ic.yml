@@ -9,11 +9,6 @@ is_jurisdiction: false
 level: regional
 parent: es
 qid: Q5813
-other_qids:
-  - Q99976
-  - Q95080
-  - Q11974
-  - Q14328
 names_strong:
   - Islas Canarias
   - Canarias
