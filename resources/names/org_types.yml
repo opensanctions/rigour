@@ -96,6 +96,9 @@ types:
       - Free Zone Company
       - Free Zone Limited Liability Company
       - Free Zone Co.
+      - FZC
+      - F.Z.C.
+      - Free Zone Company
   - display: DMCC
     generic: LLC
     aliases:
@@ -796,6 +799,7 @@ types:
       - аат
       - адкрытае акцыянернае таварыства
   - display: AB
+    generic: JSC
     aliases:
       - abp
       - aktiebolag
@@ -887,6 +891,9 @@ types:
       - Javna delniška družba
       - állami tulajdonban lévő részvénytársaság
       - Viešoji akcinė bendrovė
+      - PSC
+      - P.S.C.
+      - Public Shareholding Company
   - display: OJSC
     generic: JSC
     aliases:
@@ -929,6 +936,11 @@ types:
     generic: LLC
     aliases:
       - anpartsselskab
+  - display: ASA
+    generic: JSC
+    aliases:
+      - allmennaksjeselskap
+      - ASA
   - display: AS
     generic: JSC
     aliases:
@@ -946,6 +958,9 @@ types:
       - Anonim Sirket
       - Anonim Ortaklık
       - anonim şirketi
+      - A.Ş.
+      - AŞ
+      - A. Ş.
   - display: ASBL
     generic: NGO
     aliases:
@@ -1032,6 +1047,9 @@ types:
     generic: LLC
     aliases:
       - công ty trách nhiệm hữu hạn
+      - công ty TNHH
+      - cty TNHH
+      - TNHH
   - display: cty tnhh mtv
     generic: LLC
     aliases:
@@ -1112,6 +1130,8 @@ types:
       - ednolichno aktsionerno druzhestvo
       - еад
       - еднолично акционерно дружество
+      - EAD
+      - E.A.D.
   - display: éénpersoons-BVBA
     compare: bvba
     generic: LLC
@@ -1164,6 +1184,8 @@ types:
       - ednolichno druzhestvo s ogranichena otgovornost
       - еднолично дружество с ограничена отговорност
       - еоод
+      - EOOD
+      - E.O.O.D.
   - display: esv
     generic: COOP
     aliases:
@@ -1399,6 +1421,10 @@ types:
   - generic: JSC
     aliases:
       - 株式会社
+      - KK
+      - K.K.
+      - Kabushiki Kaisha
+      - Kabushiki Gaisha
   - display: koll. şti.
     generic: GP
     aliases:
@@ -1528,6 +1554,15 @@ types:
       - Ltds
       - private company with limited liability
       - private limited company
+      - Pvt Ltd
+      - Pvt. Ltd.
+      - Pvt. Ltd
+      - (Pvt) Ltd
+      - (Pvt.) Ltd.
+      - Pvt Limited
+      - Private Ltd
+      - WLL
+      - W.L.L.
   - display: Cyf
     generic: LLC
     compare: Ltd
@@ -1772,6 +1807,12 @@ types:
   - display: oü
     aliases:
       - osaühing
+  - display: PC
+    generic: LLC
+    aliases:
+      - PC
+      - P.C.
+      - Professional Corporation
   - display: pc
     aliases:
       - ኮርፖሬሽን
@@ -1802,11 +1843,17 @@ types:
     aliases:
       - public sector undertaking
   - display: pt
+    generic: LLC
     aliases:
       - perseroan terbatas
+      - P.T.
   - display: pt tbk
+    generic: JSC
     aliases:
       - perseroan terbatas terbuka
+      - Tbk
+      - Tbk.
+      - Terbuka
   - display: Pty Ltd
     compare: Ltd
     generic: LLC
@@ -1828,9 +1875,11 @@ types:
       - qo'shimcha ma'suliyatli jamiyat
       - қўшимча масъулиятли жамият
   - display: QSC
+    generic: JSC
     aliases:
       - qapalı səhmdar cəmiyyəti
       - qapalı tipli səhmdar cəmiyyəti
+      - Q.S.C.
   - display: rp
     aliases:
       - rekisteröity puolue
@@ -1917,6 +1966,9 @@ types:
       - Soc à Responsab Limitée
       - S. à R. L.
       - شّركة ذات مسؤوليّات محدودة ش.م.م
+      - ذات مسؤولية محدودة
+      - شركة ذات مسؤولية محدودة
+      - ذ.م.م
   - display: SAS
     generic: LLC
     aliases:
@@ -2063,6 +2115,23 @@ types:
     aliases:
       - société privée à responsabilité limitée
       - société privée à responsabilité limitée unipersonnelle
+
+  - display: SL
+    generic: LLC
+    aliases:
+      - Sociedad Limitada
+      - S.L.
+      - SL
+      - S.L.U.
+      - SLU
+      - Sociedad Limitada Unipersonal
+  - display: SPC
+    generic: LLC
+    aliases:
+      - SPC
+      - S.P.C.
+      - Single Person Company
+      - Segregated Portfolio Company
 
   - display: SRL
     generic: LLC
@@ -2324,6 +2393,10 @@ types:
       - унитарное предприятие
       - унітарнае прадпрыемства
       - уп
+      - derzhavne unitarne pidpryiemstvo
+      - federalne derzhavne unitarne pidpryiemstvo
+      - derzhavna biudzhetna ustanova
+      - державна бюджетна установа
 
   - display: FGBU
     compare: ""
@@ -2340,6 +2413,8 @@ types:
       - Empresa Pública Unitária Federal
       - Entreprise unitaire publique fédérale
       - federalne państwowe przedsiębiorstwo unitarne
+      - federalna derzhavna biudzhetna ustanova
+      - федеральна державна бюджетна установа
 
   - display: UÜ
     generic: LP
@@ -3178,6 +3253,8 @@ types:
       - AVTONOMNAYA NEKOMMERCHESKAYA ORGANIZATSIYA
       - AVTONOMNAJA NEKOMMERČESKAJA ORGANIZACIJA
       - автономная некоммерческая организация
+      - avtonomna nekomertsiina orhanizatsiia
+      - автономна некомерційна організація
 
   - display: НКО # некоммерческая организация
     generic: NGO
@@ -3394,6 +3471,9 @@ types:
       - Obshchestvo s ogranichennoy otvetstvennostyu
       - OBSHCHESTVO S OGRANICHENNOI OTVETSTVENNOSTYU
       - obshchestvo s ogranichennoi otvetstvennostiu
+      - obshchestvo s ogranichennoj otvetstvennostju
+      - obschestvo s ogranichennoj otvetstvennostju
+      - obschestvo s ogranichennoy otvetstvennostyu
 
   - display: ООО # общество с ограниченной ответственностью
     compare: OOO
@@ -3566,3 +3646,9 @@ types:
       - общество с ограниченной ответственностью частное охранное предприятие
       - ооо
       - Иностранное общество с ограниченной ответственностью
+
+  - display: СФО # специализированное финансовое общество
+    generic: FIN
+    aliases:
+      - специализированное финансовое общество
+      - СФО
