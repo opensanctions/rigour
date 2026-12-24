@@ -828,9 +828,9 @@ dependencies = [
 
 [[package]]
 name = "rphonetic"
-version = "4.0.3"
+version = "4.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "677cce946e5a13cf428a7db0abfd8ba4c4d359c32201327dbeba7bb6f7ff6bdc"
+checksum = "1bb1aa53d9d02e3efd5e52d029868a4dd7667b2ee19e101fd4111067b92cc2dd"
 dependencies = [
  "document-features",
  "either",
