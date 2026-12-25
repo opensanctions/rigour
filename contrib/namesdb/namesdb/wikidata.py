@@ -35,7 +35,7 @@ cache = Cache(db, dataset, create=True)
 session = make_session(
     user_agent="opensanctions-namesdb/1.0 (+https://opensanctions.org; tech@opensanctions.org)"
 )
-client = WikidataClient(cache, session=session, cache_days=200)
+client = WikidataClient(cache, session=session, cache_days=135)
 
 
 # Crawl wikidata for names
@@ -241,7 +241,7 @@ def crawl_mappings() -> None:
     for cls, cls_name in classes:
         log.info("Crawling: %s (%s)", cls, cls_name)
         query = SPARQL % cls
-        response = client.query(query)
+        response = client.query(query, cache_days=1)
         log.info("Results: %d", len(response.results))
         random.shuffle(response.results)
         for idx, result in enumerate(response.results):
