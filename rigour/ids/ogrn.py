@@ -17,7 +17,7 @@ class OGRN(IdentifierFormat):
     @classmethod
     def is_valid(cls, text: str) -> bool:
         """Determine if the given string is a valid OGRN."""
-        if OGRN_RE.match(text) is None:
+        if OGRN_RE.fullmatch(text) is None:
             return False
 
         # Validate registration type
