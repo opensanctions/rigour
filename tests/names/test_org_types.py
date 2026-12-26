@@ -48,9 +48,17 @@ def test_display_form() -> None:
         ("ооо газпром", True, "llc газпром"),
         ("общество с ограниченной ответственностью газпром", False, "ooo газпром"),
         ("g.m.b.h siemens", False, "gmbh siemens"),
-        # AB has no generic form, so generic=True leaves it alone.
-        ("siemens ab", True, "siemens ab"),
+        # StG has no generic form, so generic=True leaves it alone.
+        ("siemens stg", True, "siemens stg"),
         ("siemens ab", False, "siemens ab"),
+        ("siemens ab", True, "siemens jsc"),
+        ("pt vale indonesia tbk", True, "llc vale indonesia jsc"),
+        ("agrim aviation pvt ltd", True, "agrim aviation llc"),
+        ("botaş aş", True, "botaş jsc"),
+        ("panazeate sl", True, "panazeate llc"),
+        # Accented aliases also match their unaccented spelling.
+        ("alior bank spolka akcyjna", True, "alior bank jsc"),
+        ("cong ty tnhh thinh cuong", True, "llc thinh cuong"),
     ],
 )
 def test_replace_compare(text: str, generic: bool, expected: str) -> None:

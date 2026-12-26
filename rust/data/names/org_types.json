@@ -49,7 +49,8 @@
     "aliases": [
       "Shpk",
       "Sh.p.k.",
-      "Shoqëri me përgjegjësi të kufizuar"
+      "Shoqëri me përgjegjësi të kufizuar",
+      "Shoqeri me pergjegjesi te kufizuar"
     ],
     "compare": "Shpk",
     "display": "Sh.p.k.",
@@ -59,7 +60,9 @@
     "aliases": [
       "Shoqëri Aksionere",
       "Shoqëri Anonime",
-      "Sh.A."
+      "Sh.A.",
+      "Shoqeri Aksionere",
+      "Shoqeri Anonime"
     ],
     "compare": "ShA",
     "display": "Sh.A.",
@@ -70,7 +73,8 @@
       "Shoqëri komandite",
       "Sh.K.",
       "ShK.",
-      "Sh K."
+      "Sh K.",
+      "Shoqeri komandite"
     ],
     "compare": "ShK",
     "display": "Sh.K.",
@@ -103,7 +107,10 @@
       "F.Z. Co.",
       "Free Zone Company",
       "Free Zone Limited Liability Company",
-      "Free Zone Co."
+      "Free Zone Co.",
+      "FZC",
+      "F.Z.C.",
+      "Free Zone Company"
     ],
     "display": "FZCO",
     "generic": "LLC"
@@ -171,14 +178,16 @@
   },
   {
     "aliases": [
-      "Sociedad Anónima Unipersonal"
+      "Sociedad Anónima Unipersonal",
+      "Sociedad Anonima Unipersonal"
     ],
     "display": "SAU",
     "generic": "SP"
   },
   {
     "aliases": [
-      "Sociedades anónimas inscritas de capital abierto"
+      "Sociedades anónimas inscritas de capital abierto",
+      "Sociedades anonimas inscritas de capital abierto"
     ],
     "compare": "SAICA",
     "display": "S.A.I.C.A.",
@@ -186,7 +195,8 @@
   },
   {
     "aliases": [
-      "Sociedad Anónima Comercial Industrial y Financiera"
+      "Sociedad Anónima Comercial Industrial y Financiera",
+      "Sociedad Anonima Comercial Industrial y Financiera"
     ],
     "compare": "SACIF",
     "display": "S.A.C.I. y F.",
@@ -194,7 +204,8 @@
   },
   {
     "aliases": [
-      "Sociedad Anónima, Comercial, Industrial, Financiera e Inmobiliaria"
+      "Sociedad Anónima, Comercial, Industrial, Financiera e Inmobiliaria",
+      "Sociedad Anonima, Comercial, Industrial, Financiera e Inmobiliaria"
     ],
     "compare": "SACIFI",
     "display": "S.A.C.I.F.I.",
@@ -202,7 +213,8 @@
   },
   {
     "aliases": [
-      "Sociedad Anónima, Comercial, Industrial, Financiera, Inmobiliaria y Agropecuaria"
+      "Sociedad Anónima, Comercial, Industrial, Financiera, Inmobiliaria y Agropecuaria",
+      "Sociedad Anonima, Comercial, Industrial, Financiera, Inmobiliaria y Agropecuaria"
     ],
     "compare": "SACIFIA",
     "display": "S.A.C.I.F.I. y A.",
@@ -220,7 +232,8 @@
       "SA de CV",
       "S.A DE C.V",
       "SAdeCV",
-      "SA. de C.V."
+      "SA. de C.V.",
+      "Soc. Anon. de Cap. Var."
     ],
     "compare": "SACV",
     "display": "SA de CV",
@@ -235,7 +248,8 @@
       "S.A.P.I. DE C.V",
       "SA.P.I. DE C.V.",
       "SA.P.I. DE C.V",
-      "SAPI de C.V."
+      "SAPI de C.V.",
+      "Soc. Anon. Prom. de Inv. de Cap. Var."
     ],
     "compare": "SAPICV",
     "display": "S.A.P.I de C.V.",
@@ -325,7 +339,8 @@
   {
     "aliases": [
       "dioničko društvo",
-      "d.d."
+      "d.d.",
+      "dionicko drustvo"
     ],
     "compare": "dd",
     "display": "d.d.",
@@ -337,7 +352,8 @@
       "a.d",
       "a.d.",
       "akcionarsko društvo",
-      "aktsionerno druzhestvo"
+      "aktsionerno druzhestvo",
+      "akcionarsko drustvo"
     ],
     "display": "a.d.",
     "generic": "JSC"
@@ -355,7 +371,8 @@
   },
   {
     "aliases": [
-      "društvo s neograničenom solidarnom odgovornošću"
+      "društvo s neograničenom solidarnom odgovornošću",
+      "drustvo s neogranicenom solidarnom odgovornoscu"
     ],
     "compare": "dno",
     "display": "d.n.o.",
@@ -369,7 +386,9 @@
       "D.O.O.",
       "drustvo s ogranicenom odgovornoscu",
       "društvo ograničene odgovornosti",
-      "drustv ogranic odgovor"
+      "drustv ogranic odgovor",
+      "druzba z omejeno odgovornostjo",
+      "drustvo ogranicene odgovornosti"
     ],
     "compare": "doo",
     "display": "d.o.o.",
@@ -382,7 +401,8 @@
       "spol. s r.o.",
       "spol s ruc omez",
       "spol s r.o.",
-      "s r o"
+      "s r o",
+      "spolecnost s rucenim omezenym"
     ],
     "compare": "sro",
     "display": "s.r.o.",
@@ -393,7 +413,8 @@
       "komanditno društvo",
       "k.d.",
       "komanditno druzhestvo",
-      "komanditno društvo"
+      "komanditno društvo",
+      "komanditno drustvo"
     ],
     "compare": "kd",
     "display": "k.d.",
@@ -487,7 +508,8 @@
       "compania comerciala si de productie societatea cu responsabilitate limitata",
       "sociedad colectiva",
       "societatea comercială",
-      "አክሲዩን ማህበር"
+      "አክሲዩን ማህበር",
+      "societatea comerciala"
     ],
     "compare": "SC",
     "display": "S.C.",
@@ -505,7 +527,8 @@
     "aliases": [
       "Comandita por Acciones",
       "comandita por acciones",
-      "société en commandite par actions"
+      "société en commandite par actions",
+      "societe en commandite par actions"
     ],
     "compare": "SCA",
     "display": "S.C.A.",
@@ -521,7 +544,8 @@
   },
   {
     "aliases": [
-      "Compañía por Acciones"
+      "Compañía por Acciones",
+      "Compania por Acciones"
     ],
     "compare": "CpA",
     "display": "C. por A.",
@@ -530,7 +554,8 @@
   {
     "aliases": [
       "Empresa Pública",
-      "empresa pública"
+      "empresa pública",
+      "Empresa Publica"
     ],
     "display": "EP",
     "generic": "SOE"
@@ -572,7 +597,10 @@
       "G.M.B.H.",
       "Gesellschaft m.b.H.",
       "гмбх",
-      "г.м.б.х."
+      "г.м.б.х.",
+      "Gesellschaft mit beschrankter Haftung",
+      "Gesellschaft mit beschrankter Haftng",
+      "mit beschrankter haftung"
     ],
     "display": "GmbH",
     "generic": "LLC"
@@ -582,7 +610,9 @@
       "gGmbH",
       "gemeinnützige GmbH",
       "Gemeinnützige GmbH",
-      "gemeinnützige Gesellschaft mit beschränkter Haftung"
+      "gemeinnützige Gesellschaft mit beschränkter Haftung",
+      "gemeinnutzige GmbH",
+      "gemeinnutzige Gesellschaft mit beschrankter Haftung"
     ],
     "display": "gGmbH",
     "generic": "LLC"
@@ -599,7 +629,12 @@
       "UG (h.b.)",
       "Unternehmerges. (haftungsbeschränkt)",
       "Unternehmerges.",
-      "Unternehmerg."
+      "Unternehmerg.",
+      "UG (haftungsbeschrankt)",
+      "-UG (haftungsbeschrankt)",
+      "Unternehmergesellschaft (haftungsbeschrankt)",
+      "UG haftungsbeschrankt",
+      "Unternehmerges. (haftungsbeschrankt)"
     ],
     "display": "UG",
     "generic": "LLC"
@@ -617,7 +652,8 @@
       "gmbh & co. kg",
       "gmbh and сo. kg",
       "gmbh und co. kg",
-      "гмбх енд ко. кг"
+      "гмбх енд ко. кг",
+      "Gesellschaft mit beschrankter Haftung & Co. KG"
     ],
     "compare": "GmbHCoKG",
     "display": "GmbH & Co. KG",
@@ -639,7 +675,8 @@
       "A G",
       "AGs",
       "Aktien-Gesellschaft",
-      "AG Société Anonyme"
+      "AG Société Anonyme",
+      "AG Societe Anonyme"
     ],
     "display": "AG",
     "generic": "JSC"
@@ -714,7 +751,12 @@
       "gemeinnützige UG",
       "gemeinnützige UG (haftungsbeschränkt)",
       "gemeinnützige Unternehmergesellschaft",
-      "gemeinnützige Unternehmergesellschaft (haftungsbeschränkt)"
+      "gemeinnützige Unternehmergesellschaft (haftungsbeschränkt)",
+      "gUG (haftungsbeschrankt)",
+      "gemeinnutzige UG",
+      "gemeinnutzige UG (haftungsbeschrankt)",
+      "gemeinnutzige Unternehmergesellschaft",
+      "gemeinnutzige Unternehmergesellschaft (haftungsbeschrankt)"
     ],
     "display": "gUG",
     "generic": "LLC"
@@ -725,7 +767,10 @@
       "UG & Co KG",
       "UG (haftungsbeschränkt) & Co KG",
       "Unternehmergesellschaft & Co. KG",
-      "Unternehmergesellschaft (haftungsbeschränkt) & Co. KG"
+      "Unternehmergesellschaft (haftungsbeschränkt) & Co. KG",
+      "UG (haftungsbeschrankt) & Co. KG",
+      "UG (haftungsbeschrankt) & Co KG",
+      "Unternehmergesellschaft (haftungsbeschrankt) & Co. KG"
     ],
     "compare": "UGCoKG",
     "display": "UG & Co. KG",
@@ -747,7 +792,8 @@
       "SE & Co. KG",
       "SE & Co KG",
       "Europäische Gesellschaft & Co. KG",
-      "Societas Europaea & Co. KG"
+      "Societas Europaea & Co. KG",
+      "Europaische Gesellschaft & Co. KG"
     ],
     "compare": "SECoKG",
     "display": "SE & Co. KG",
@@ -767,7 +813,8 @@
       "GmbH & Co OHG",
       "GmbH & Co. oHG",
       "GmbH & Co oHG",
-      "Gesellschaft mit beschränkter Haftung & Co. OHG"
+      "Gesellschaft mit beschränkter Haftung & Co. OHG",
+      "Gesellschaft mit beschrankter Haftung & Co. OHG"
     ],
     "compare": "GmbHCoOHG",
     "display": "GmbH & Co. OHG",
@@ -776,7 +823,8 @@
   {
     "aliases": [
       "UG (haftungsbeschränkt) & Co. OHG",
-      "UG & Co OHG"
+      "UG & Co OHG",
+      "UG (haftungsbeschrankt) & Co. OHG"
     ],
     "compare": "UGCoOHG",
     "display": "UG & Co. OHG",
@@ -797,7 +845,8 @@
       "SE & Co. KGaA",
       "SE & Co KGaA",
       "Europäische Gesellschaft & Co. KGaA",
-      "Societas Europaea & Co. KGaA"
+      "Societas Europaea & Co. KGaA",
+      "Europaische Gesellschaft & Co. KGaA"
     ],
     "compare": "SECoKGaA",
     "display": "SE & Co. KGaA",
@@ -806,7 +855,8 @@
   {
     "aliases": [
       "GmbH & Co KGaA",
-      "Gesellschaft mit beschränkter Haftung & Co. KGaA"
+      "Gesellschaft mit beschränkter Haftung & Co. KGaA",
+      "Gesellschaft mit beschrankter Haftung & Co. KGaA"
     ],
     "compare": "GmbHCoKGaA",
     "display": "GmbH & Co. KGaA",
@@ -869,7 +919,9 @@
     "aliases": [
       "gAG",
       "gemeinnützige AG",
-      "gemeinnützige Aktiengesellschaft"
+      "gemeinnützige Aktiengesellschaft",
+      "gemeinnutzige AG",
+      "gemeinnutzige Aktiengesellschaft"
     ],
     "display": "gAG",
     "generic": "JSC"
@@ -880,7 +932,9 @@
       "e.GbR",
       "eingetragene GbR",
       "eingetragene Gesellschaft bürgerlichen Rechts",
-      "eingetragene Gesellschaft des bürgerlichen Rechts"
+      "eingetragene Gesellschaft des bürgerlichen Rechts",
+      "eingetragene Gesellschaft burgerlichen Rechts",
+      "eingetragene Gesellschaft des burgerlichen Rechts"
     ],
     "compare": "eGbR",
     "display": "eGbR",
@@ -908,7 +962,9 @@
       "Part. mbB",
       "PartmbB",
       "Partnerschaftsgesellschaft mit beschränkter Berufshaftung",
-      "Partnerschaft mit beschränkter Berufshaftung"
+      "Partnerschaft mit beschränkter Berufshaftung",
+      "Partnerschaftsgesellschaft mit beschrankter Berufshaftung",
+      "Partnerschaft mit beschrankter Berufshaftung"
     ],
     "compare": "PartGmbB",
     "display": "PartG mbB",
@@ -934,7 +990,11 @@
       "gemeinnützige Stiftung",
       "Stiftung des öffentlichen Rechts",
       "Stiftung des bürgerlichen Rechts",
-      "rechtsf. Stiftung"
+      "rechtsf. Stiftung",
+      "rechtsfahige Stiftung",
+      "gemeinnutzige Stiftung",
+      "Stiftung des offentlichen Rechts",
+      "Stiftung des burgerlichen Rechts"
     ],
     "display": "Stiftung",
     "generic": "NGO"
@@ -944,7 +1004,8 @@
       "SCE",
       "S.C.E.",
       "Societas Cooperativa Europaea",
-      "Europäische Genossenschaft"
+      "Europäische Genossenschaft",
+      "Europaische Genossenschaft"
     ],
     "display": "SCE",
     "generic": "COOP"
@@ -964,7 +1025,11 @@
       "AöR",
       "A.ö.R.",
       "Anstalt des öffentlichen Rechts",
-      "Anstalt öffentlichen Rechts"
+      "Anstalt öffentlichen Rechts",
+      "AoR",
+      "A.o.R.",
+      "Anstalt des offentlichen Rechts",
+      "Anstalt offentlichen Rechts"
     ],
     "display": "AöR",
     "generic": "SOE"
@@ -975,7 +1040,12 @@
       "K.d.ö.R.",
       "KöR",
       "Körperschaft des öffentlichen Rechts",
-      "Körperschaft öffentlichen Rechts"
+      "Körperschaft öffentlichen Rechts",
+      "KdoR",
+      "K.d.o.R.",
+      "KoR",
+      "Korperschaft des offentlichen Rechts",
+      "Korperschaft offentlichen Rechts"
     ],
     "display": "KdöR",
     "generic": "SOE"
@@ -986,7 +1056,8 @@
       "K.U.",
       "Kommunalunternehmen",
       "gKU",
-      "gemeinnütziges Kommunalunternehmen"
+      "gemeinnütziges Kommunalunternehmen",
+      "gemeinnutziges Kommunalunternehmen"
     ],
     "display": "KU",
     "generic": "SOE"
@@ -1008,7 +1079,10 @@
       "spolka z ograniczona odpowiedzialnoscia",
       "spółka z ograniczoną odpowiedzialnością",
       "spółka z o.o.",
-      "spółka z o.o. sp.k."
+      "spółka z o.o. sp.k.",
+      "Spolka z ogr odpow",
+      "spolka z o.o.",
+      "spolka z o.o. sp.k."
     ],
     "compare": "Spzoo",
     "display": "Sp. z o.o.",
@@ -1042,7 +1116,8 @@
       "A-bolag",
       "publikt aktiebolag"
     ],
-    "display": "AB"
+    "display": "AB",
+    "generic": "JSC"
   },
   {
     "aliases": [
@@ -1062,7 +1137,8 @@
   {
     "aliases": [
       "anónimi etería",
-      "ανώνυμη εταιρεία"
+      "ανώνυμη εταιρεία",
+      "anonimi eteria"
     ],
     "display": "ae"
   },
@@ -1072,14 +1148,16 @@
       "акциядорлик жамияти",
       "Det offentligretlige aktieselskab",
       "Kumpanija b’Ishma Konġunti",
-      "Aandelenvennootschap"
+      "Aandelenvennootschap",
+      "Kumpanija b'Ishma Kongunti"
     ],
     "generic": "JSC"
   },
   {
     "aliases": [
       "amba",
-      "andelsselskab med begrænset ansvar"
+      "andelsselskab med begrænset ansvar",
+      "andelsselskab med begraenset ansvar"
     ],
     "compare": "amba",
     "display": "a.m.b.a.",
@@ -1088,7 +1166,8 @@
   {
     "aliases": [
       "andelslag",
-      "andelslag med begrænset ansvar"
+      "andelslag med begrænset ansvar",
+      "andelslag med begraenset ansvar"
     ],
     "display": "anl",
     "generic": "COOP"
@@ -1156,7 +1235,16 @@
       "Javno dioničko društvo",
       "Javna delniška družba",
       "állami tulajdonban lévő részvénytársaság",
-      "Viešoji akcinė bendrovė"
+      "Viešoji akcinė bendrovė",
+      "PSC",
+      "P.S.C.",
+      "Public Shareholding Company",
+      "Sociedade publica por acoes",
+      "Kumpanija b'ishma kongunti pubblici",
+      "Javno dionicko drustvo",
+      "Javna delniska druzba",
+      "allami tulajdonban levo reszvenytarsasag",
+      "Viesoji akcine bendrove"
     ],
     "display": "PJSC",
     "generic": "JSC"
@@ -1186,7 +1274,15 @@
       "Open Jnt Stock Co",
       "O Joint Stock Co",
       "Open JSC",
-      "veřejná akciová společnost"
+      "veřejná akciová společnost",
+      "otwarta spolka akcyjna",
+      "Panstwowa Spolka Akcyjna",
+      "sociedade por acoes aberta",
+      "societe par actions ouverte",
+      "Verejna akciova spolocnost",
+      "Societe publique par actions",
+      "Societatea publica pe actiuni",
+      "verejna akciova spolecnost"
     ],
     "display": "OJSC",
     "generic": "JSC"
@@ -1217,6 +1313,14 @@
   },
   {
     "aliases": [
+      "allmennaksjeselskap",
+      "ASA"
+    ],
+    "display": "ASA",
+    "generic": "JSC"
+  },
+  {
+    "aliases": [
       "akciju sabiedrība",
       "akciová společnost",
       "akciová spoločnosť",
@@ -1230,7 +1334,18 @@
       "A.S.",
       "Anonim Sirket",
       "Anonim Ortaklık",
-      "anonim şirketi"
+      "anonim şirketi",
+      "A.Ş.",
+      "AŞ",
+      "A. Ş.",
+      "akciju sabiedriba",
+      "akciova spolecnost",
+      "akciova spolocnost",
+      "akc. spolecnost",
+      "a. spolecnost",
+      "Anonim Ortaklik",
+      "anonim sirketi",
+      "AS"
     ],
     "display": "AS",
     "generic": "JSC"
@@ -1255,7 +1370,8 @@
   },
   {
     "aliases": [
-      "avoin yhtiö"
+      "avoin yhtiö",
+      "avoin yhtio"
     ],
     "display": "ay",
     "generic": "GP"
@@ -1291,7 +1407,8 @@
   },
   {
     "aliases": [
-      "compañía anónima"
+      "compañía anónima",
+      "compania anonima"
     ],
     "display": "ca",
     "generic": "LLC"
@@ -1313,7 +1430,8 @@
       "co.ltd",
       "CO.,LTD",
       "CO., LTD",
-      "compañía limitada"
+      "compañía limitada",
+      "compania limitada"
     ],
     "compare": "CoLtd",
     "display": "Co Ltd",
@@ -1332,7 +1450,9 @@
       "sociedad cooperativa",
       "spółdzielni",
       "кооперация",
-      "кооператив"
+      "кооператив",
+      "cooperatif",
+      "spoldzielni"
     ],
     "generic": "COOP"
   },
@@ -1358,7 +1478,11 @@
   },
   {
     "aliases": [
-      "công ty trách nhiệm hữu hạn"
+      "công ty trách nhiệm hữu hạn",
+      "công ty TNHH",
+      "cty TNHH",
+      "TNHH",
+      "cong ty TNHH"
     ],
     "display": "cty tnhh",
     "generic": "LLC"
@@ -1389,21 +1513,24 @@
   },
   {
     "aliases": [
-      "coöperatieve vennootschap met beperkte aansprakelijkheid"
+      "coöperatieve vennootschap met beperkte aansprakelijkheid",
+      "cooperatieve vennootschap met beperkte aansprakelijkheid"
     ],
     "display": "cvba",
     "generic": "COOP"
   },
   {
     "aliases": [
-      "coöperatieve vennootschap met onbeperkte aansprakelijkheid"
+      "coöperatieve vennootschap met onbeperkte aansprakelijkheid",
+      "cooperatieve vennootschap met onbeperkte aansprakelijkheid"
     ],
     "display": "cvoa",
     "generic": "COOP"
   },
   {
     "aliases": [
-      "compañía"
+      "compañía",
+      "compania"
     ],
     "display": "cía",
     "generic": "LLC"
@@ -1456,7 +1583,9 @@
       "društveno preduzeće",
       "Ribotos atsakomybės bendrovė",
       "дп",
-      "друштвено предузеће"
+      "друштвено предузеће",
+      "drustveno preduzece",
+      "Ribotos atsakomybes bendrove"
     ],
     "generic": "LLC"
   },
@@ -1480,7 +1609,9 @@
     "aliases": [
       "ednolichno aktsionerno druzhestvo",
       "еад",
-      "еднолично акционерно дружество"
+      "еднолично акционерно дружество",
+      "EAD",
+      "E.A.D."
     ],
     "display": "ЕАД",
     "generic": "JSC"
@@ -1488,7 +1619,8 @@
   {
     "aliases": [
       "éénpersoons-BVBA",
-      "eenpersoons besloten vennootschap met beperkte aansprakelijkheid"
+      "eenpersoons besloten vennootschap met beperkte aansprakelijkheid",
+      "eenpersoons-BVBA"
     ],
     "compare": "bvba",
     "display": "éénpersoons-BVBA",
@@ -1510,7 +1642,8 @@
       "EWIV",
       "E.W.I.V.",
       "Europäische wirtschaftliche Interessenvereinigung",
-      "еоии"
+      "еоии",
+      "Europaische wirtschaftliche Interessenvereinigung"
     ],
     "display": "EEIG",
     "generic": "COOP"
@@ -1526,7 +1659,8 @@
   },
   {
     "aliases": [
-      "einkahlutafélag"
+      "einkahlutafélag",
+      "einkahlutafelag"
     ],
     "display": "ehf.",
     "generic": "LLC"
@@ -1540,7 +1674,8 @@
   },
   {
     "aliases": [
-      "ekonomisk förening"
+      "ekonomisk förening",
+      "ekonomisk forening"
     ],
     "compare": "ekfor",
     "display": "ek. för.",
@@ -1559,7 +1694,9 @@
     "aliases": [
       "ednolichno druzhestvo s ogranichena otgovornost",
       "еднолично дружество с ограничена отговорност",
-      "еоод"
+      "еоод",
+      "EOOD",
+      "E.O.O.D."
     ],
     "display": "ЕООД",
     "generic": "LLC"
@@ -1582,7 +1719,8 @@
   },
   {
     "aliases": [
-      "entreprise unipersonnelle à responsabilité limitée"
+      "entreprise unipersonnelle à responsabilité limitée",
+      "entreprise unipersonnelle a responsabilite limitee"
     ],
     "display": "EURL",
     "generic": "LLC"
@@ -1607,19 +1745,22 @@
   },
   {
     "aliases": [
-      "enskild näringsidkare"
+      "enskild näringsidkare",
+      "enskild naringsidkare"
     ],
     "display": "f:ma"
   },
   {
     "aliases": [
-      "füüsilisest isikust ettevõtja"
+      "füüsilisest isikust ettevõtja",
+      "fuusilisest isikust ettevotja"
     ],
     "display": "fie"
   },
   {
     "aliases": [
-      "forening med begrænset ansvar"
+      "forening med begrænset ansvar",
+      "forening med begraenset ansvar"
     ],
     "display": "fmba"
   },
@@ -1633,21 +1774,27 @@
       "gesbr",
       "gesellschaft des bürgerlichen rechts",
       "gesellschaft bürgerlichen rechts",
-      "ges bür rechts"
+      "ges bür rechts",
+      "Gesellschaft burgerlichen Rechts",
+      "Gesellschaft des burgerlichen Rechts",
+      "Ges. burgerlichen Rechts",
+      "ges bur rechts"
     ],
     "display": "GbR",
     "generic": "GP"
   },
   {
     "aliases": [
-      "groupement d'intérêt économique"
+      "groupement d'intérêt économique",
+      "groupement d'interet economique"
     ],
     "display": "GIE",
     "generic": "COOP"
   },
   {
     "aliases": [
-      "gospodarsko interesno udruženje"
+      "gospodarsko interesno udruženje",
+      "gospodarsko interesno udruzenje"
     ],
     "generic": "COOP"
   },
@@ -1689,14 +1836,16 @@
   },
   {
     "aliases": [
-      "halka açık anonim ortaklık"
+      "halka açık anonim ortaklık",
+      "halka acik anonim ortaklik"
     ],
     "display": "haao",
     "generic": "JSC"
   },
   {
     "aliases": [
-      "hlutafélag"
+      "hlutafélag",
+      "hlutafelag"
     ],
     "compare": "Hf",
     "display": "Hf.",
@@ -1734,21 +1883,28 @@
       "întreprinderea individuală",
       "întreprindserea individuală",
       "întreprinzător individual",
-      "întreprinzătorul individual"
+      "întreprinzătorul individual",
+      "interprinderea individuala",
+      "intreprindera individuala",
+      "intreprinderea individuali",
+      "intreprindserea individuala",
+      "intreprinzatorul individual"
     ],
     "display": "II",
     "generic": "SP"
   },
   {
     "aliases": [
-      "individuālais komersants"
+      "individuālais komersants",
+      "individualais komersants"
     ],
     "display": "ik",
     "generic": "SOE"
   },
   {
     "aliases": [
-      "întreprinderea municipală"
+      "întreprinderea municipală",
+      "intreprinderea municipala"
     ],
     "display": "im",
     "generic": "SOE"
@@ -1771,7 +1927,8 @@
       "Incorporée",
       "Incs",
       "in",
-      "I N C"
+      "I N C",
+      "incorporee"
     ],
     "display": "Inc",
     "generic": "LLC"
@@ -1788,7 +1945,8 @@
   },
   {
     "aliases": [
-      "iværksætterselskab"
+      "iværksætterselskab",
+      "ivaerksaetterselskab"
     ],
     "display": "ivs",
     "generic": "LLC"
@@ -1796,7 +1954,8 @@
   {
     "aliases": [
       "j.d.o.o",
-      "jednostavno društvo s ograničenom odgovornošću"
+      "jednostavno društvo s ograničenom odgovornošću",
+      "jednostavno drustvo s ogranicenom odgovornoscu"
     ],
     "display": "jdoo",
     "generic": "LLC"
@@ -1807,7 +1966,8 @@
       "јавно предузеће",
       "ЈП",
       "Ј.П.",
-      "Ј. П."
+      "Ј. П.",
+      "javno preduzece"
     ],
     "display": "ЈП",
     "generic": "SOE"
@@ -1847,7 +2007,8 @@
   {
     "aliases": [
       "j.t.d.",
-      "javno trgovačko društvo"
+      "javno trgovačko društvo",
+      "javno trgovacko drustvo"
     ],
     "display": "jtd",
     "generic": "JSC"
@@ -1856,7 +2017,8 @@
     "aliases": [
       "jusikhoesa",
       "㈜",
-      "주식회사"
+      "주식회사",
+      "(ju)"
     ],
     "generic": "JSC"
   },
@@ -1901,34 +2063,42 @@
       "korlátolt felelősségü társaság, organizační složka",
       "korlátolt felelősségű társaság",
       "K f t",
-      "Korlatolt Felelossegu Tarsasag"
+      "Korlatolt Felelossegu Tarsasag",
+      "korlatolt felelossegu tarsasag, organizacni slozka"
     ],
     "display": "Kft.",
     "generic": "LLC"
   },
   {
     "aliases": [
-      "株式会社"
+      "株式会社",
+      "KK",
+      "K.K.",
+      "Kabushiki Kaisha",
+      "Kabushiki Gaisha"
     ],
     "generic": "JSC"
   },
   {
     "aliases": [
-      "kolektif şirket"
+      "kolektif şirket",
+      "kolektif sirket"
     ],
     "display": "koll. şti.",
     "generic": "GP"
   },
   {
     "aliases": [
-      "komandit şirket"
+      "komandit şirket",
+      "komandit sirket"
     ],
     "display": "kom. şti",
     "generic": "LP"
   },
   {
     "aliases": [
-      "kooperatif şirket"
+      "kooperatif şirket",
+      "kooperatif sirket"
     ],
     "display": "koop",
     "generic": "COOP"
@@ -1937,14 +2107,17 @@
     "aliases": [
       "komanditní společnost",
       "komandītsabiedrība",
-      "kommanditselskab"
+      "kommanditselskab",
+      "komanditni spolecnost",
+      "komanditsabiedriba"
     ],
     "display": "ks",
     "generic": "LP"
   },
   {
     "aliases": [
-      "kommandiittiyhtiö"
+      "kommandiittiyhtiö",
+      "kommandiittiyhtio"
     ],
     "display": "ky",
     "generic": "LP"
@@ -1997,7 +2170,8 @@
   },
   {
     "aliases": [
-      "limited ortaklık"
+      "limited ortaklık",
+      "limited ortaklik"
     ],
     "generic": "LP"
   },
@@ -2078,7 +2252,17 @@
       "ltda",
       "Ltds",
       "private company with limited liability",
-      "private limited company"
+      "private limited company",
+      "Pvt Ltd",
+      "Pvt. Ltd.",
+      "Pvt. Ltd",
+      "(Pvt) Ltd",
+      "(Pvt.) Ltd.",
+      "Pvt Limited",
+      "Private Ltd",
+      "WLL",
+      "W.L.L.",
+      "Limitee"
     ],
     "display": "Ltd",
     "generic": "LLC"
@@ -2121,7 +2305,9 @@
       "Ltd. Sti",
       "limited sti",
       "limited şirket",
-      "limited şirketi"
+      "limited şirketi",
+      "limited sirket",
+      "limited sirketi"
     ],
     "compare": "Ltd",
     "display": "Ltd Sti",
@@ -2155,7 +2341,8 @@
   },
   {
     "aliases": [
-      "mittetulundusühing"
+      "mittetulundusühing",
+      "mittetulundusuhing"
     ],
     "display": "mtü",
     "generic": "NGO"
@@ -2217,7 +2404,8 @@
       "ortačko društvo",
       "о.д.",
       "од",
-      "ортачко друштво"
+      "ортачко друштво",
+      "ortacko drustvo"
     ],
     "display": "od",
     "generic": "LLC"
@@ -2311,7 +2499,9 @@
       "Nevládní organizace",
       "Nevladni organizace",
       "Mimovládna organizácia",
-      "Mimovladna organizacia"
+      "Mimovladna organizacia",
+      "Organizatia societatii civile",
+      "Organizatia neguvernamentala"
     ],
     "compare": "NGO",
     "generic": "NGO"
@@ -2331,7 +2521,9 @@
       "Organisation non gouvernementale",
       "Organización no gubernamental",
       "Organização não governamental",
-      "Organizzazione non governativa"
+      "Organizzazione non governativa",
+      "Organizacion no gubernamental",
+      "Organizacao nao governamental"
     ],
     "display": "ONG",
     "generic": "NGO"
@@ -2358,20 +2550,23 @@
     "aliases": [
       "obecně prospěšná společnost",
       "o.p.s.",
-      "o.p.s"
+      "o.p.s",
+      "obecne prospesna spolecnost"
     ],
     "display": "ops",
     "generic": "NGO"
   },
   {
     "aliases": [
-      "občanské sdružení."
+      "občanské sdružení.",
+      "obcanske sdruzeni."
     ],
     "generic": "NGO"
   },
   {
     "aliases": [
-      "organização da sociedade civil de interesse público"
+      "organização da sociedade civil de interesse público",
+      "organizacao da sociedade civil de interesse publico"
     ],
     "display": "OSCIP",
     "generic": "NGO"
@@ -2397,23 +2592,35 @@
       "Oy Company Ab",
       "Company Oy Ab",
       "O.Y.",
-      "O/Y"
+      "O/Y",
+      "osakeyhtio"
     ],
     "display": "oy",
     "generic": "LLC"
   },
   {
     "aliases": [
-      "julkinen osakeyhtiö"
+      "julkinen osakeyhtiö",
+      "julkinen osakeyhtio"
     ],
     "display": "oyj",
     "generic": "JSC"
   },
   {
     "aliases": [
-      "osaühing"
+      "osaühing",
+      "osauhing"
     ],
     "display": "oü"
+  },
+  {
+    "aliases": [
+      "PC",
+      "P.C.",
+      "Professional Corporation"
+    ],
+    "display": "PC",
+    "generic": "LLC"
   },
   {
     "aliases": [
@@ -2452,7 +2659,8 @@
   {
     "aliases": [
       "partnerselskab",
-      "pilnsabiedrība"
+      "pilnsabiedrība",
+      "pilnsabiedriba"
     ],
     "display": "ps"
   },
@@ -2470,15 +2678,21 @@
   },
   {
     "aliases": [
-      "perseroan terbatas"
+      "perseroan terbatas",
+      "P.T."
     ],
-    "display": "pt"
+    "display": "pt",
+    "generic": "LLC"
   },
   {
     "aliases": [
-      "perseroan terbatas terbuka"
+      "perseroan terbatas terbuka",
+      "Tbk",
+      "Tbk.",
+      "Terbuka"
     ],
-    "display": "pt tbk"
+    "display": "pt tbk",
+    "generic": "JSC"
   },
   {
     "aliases": [
@@ -2512,19 +2726,23 @@
   {
     "aliases": [
       "qapalı səhmdar cəmiyyəti",
-      "qapalı tipli səhmdar cəmiyyəti"
+      "qapalı tipli səhmdar cəmiyyəti",
+      "Q.S.C."
     ],
-    "display": "QSC"
+    "display": "QSC",
+    "generic": "JSC"
   },
   {
     "aliases": [
-      "rekisteröity puolue"
+      "rekisteröity puolue",
+      "rekisteroity puolue"
     ],
     "display": "rp"
   },
   {
     "aliases": [
-      "säätiö"
+      "säätiö",
+      "saatio"
     ],
     "display": "rs"
   },
@@ -2533,7 +2751,10 @@
       "rekisteröity yhdistys",
       "rekisteröity yhdistys ry",
       "rekisteröity yhdistys ry.",
-      "rekisteröity yhdistys ry."
+      "rekisteröity yhdistys ry.",
+      "rekisteroity yhdistys",
+      "rekisteroity yhdistys ry",
+      "rekisteroity yhdistys ry."
     ],
     "display": "ry",
     "generic": "NGO"
@@ -2541,7 +2762,9 @@
   {
     "aliases": [
       "reykjavikurfélag",
-      "Registrerad förening"
+      "Registrerad förening",
+      "reykjavikurfelag",
+      "Registrerad forening"
     ],
     "display": "rf",
     "generic": "NGO"
@@ -2584,14 +2807,24 @@
       "société par actions",
       "spółka akcyjna",
       "SPÓŁKA AKCYJNA",
-      "شركة خفية الإسم"
+      "شركة خفية الإسم",
+      "sociedade anonima",
+      "socieda anonima",
+      "societat anonima",
+      "Societe Anonyme",
+      "societate pe actiuni",
+      "societe par actions de regime federal",
+      "societe par actions par loi sur les societes par actions",
+      "societe par actions",
+      "spolka akcyjna"
     ],
     "display": "SA",
     "generic": "JSC"
   },
   {
     "aliases": [
-      "sociedad anónima deportiva"
+      "sociedad anónima deportiva",
+      "sociedad anonima deportiva"
     ],
     "display": "SAD",
     "generic": "JSC"
@@ -2605,21 +2838,24 @@
   },
   {
     "aliases": [
-      "société anonyme omanaise close"
+      "société anonyme omanaise close",
+      "societe anonyme omanaise close"
     ],
     "display": "saoc",
     "generic": "JSC"
   },
   {
     "aliases": [
-      "société anonyme omanaise générale"
+      "société anonyme omanaise générale",
+      "societe anonyme omanaise generale"
     ],
     "display": "saog",
     "generic": "JSC"
   },
   {
     "aliases": [
-      "società in accomandita per azioni"
+      "società in accomandita per azioni",
+      "societa in accomandita per azioni"
     ],
     "display": "sapa",
     "generic": "LP"
@@ -2633,7 +2869,14 @@
       "Soc. à Resp. Limitée",
       "Soc à Responsab Limitée",
       "S. à R. L.",
-      "شّركة ذات مسؤوليّات محدودة ش.م.م"
+      "شّركة ذات مسؤوليّات محدودة ش.م.م",
+      "ذات مسؤولية محدودة",
+      "شركة ذات مسؤولية محدودة",
+      "ذ.م.م",
+      "societe a responsabilite limitee",
+      "Soc. a Resp. Limitee",
+      "Soc a Responsab Limitee",
+      "S. a R. L."
     ],
     "display": "SARL",
     "generic": "LLC"
@@ -2647,14 +2890,18 @@
       "Société par Actions Simplifiée",
       "Soc. par Actions Simplifiée",
       "Société Actions Simplifiée",
-      "S. par A. S."
+      "S. par A. S.",
+      "societe par actions simplifiee",
+      "Soc. par Actions Simplifiee",
+      "Societe Actions Simplifiee"
     ],
     "display": "SAS",
     "generic": "LLC"
   },
   {
     "aliases": [
-      "société commerciale canadienne"
+      "société commerciale canadienne",
+      "societe commerciale canadienne"
     ],
     "display": "scc",
     "generic": "LLC"
@@ -2668,7 +2915,8 @@
   },
   {
     "aliases": [
-      "société coopérative de production"
+      "société coopérative de production",
+      "societe cooperative de production"
     ],
     "display": "scop",
     "generic": "COOP"
@@ -2684,7 +2932,8 @@
       "secs",
       "s.c.s.",
       "sociedad en comandita simple",
-      "société en commandite simple"
+      "société en commandite simple",
+      "societe en commandite simple"
     ],
     "display": "SCS",
     "generic": "LP"
@@ -2717,27 +2966,32 @@
       "Societas Europaea",
       "societas europaea",
       "Europäische Aktiengesellschaft",
-      "Europäische Gesellschaft"
+      "Europäische Gesellschaft",
+      "Europaische Aktiengesellschaft",
+      "Europaische Gesellschaft"
     ],
     "display": "SE",
     "generic": "JSC"
   },
   {
     "aliases": [
-      "société d'économie mixte"
+      "société d'économie mixte",
+      "societe d'economie mixte"
     ],
     "display": "sem",
     "generic": "COOP"
   },
   {
     "aliases": [
-      "société en participation"
+      "société en participation",
+      "societe en participation"
     ],
     "generic": "COOP"
   },
   {
     "aliases": [
-      "sameignarfélag"
+      "sameignarfélag",
+      "sameignarfelag"
     ],
     "display": "sf",
     "generic": "GP"
@@ -2757,14 +3011,16 @@
       "sabiedrība ar ierobežotu atbildību",
       "Sabiedrība ar ierobežotu atbildību",
       "S.I.A.",
-      "сиа"
+      "сиа",
+      "sabiedriba ar ierobezotu atbildibu"
     ],
     "display": "SIA",
     "generic": "LLC"
   },
   {
     "aliases": [
-      "société d'investissement à capital fixe"
+      "société d'investissement à capital fixe",
+      "societe d'investissement a capital fixe"
     ],
     "display": "sicaf",
     "generic": "FIN"
@@ -2774,7 +3030,8 @@
       "société d'investissement à capital variable",
       "S I C A V",
       "Société d'Investissement à Capital Variable",
-      "Soc Invest Capital Variable"
+      "Soc Invest Capital Variable",
+      "societe d'investissement a capital variable"
     ],
     "display": "SICAV",
     "generic": "FIN"
@@ -2807,14 +3064,16 @@
   },
   {
     "aliases": [
-      "selskab med begrænset ansvar"
+      "selskab med begrænset ansvar",
+      "selskab med begraenset ansvar"
     ],
     "display": "smba",
     "generic": "LLC"
   },
   {
     "aliases": [
-      "société en nom collectif"
+      "société en nom collectif",
+      "societe en nom collectif"
     ],
     "display": "snc",
     "generic": "LP"
@@ -2830,7 +3089,8 @@
     "aliases": [
       "s.p.",
       "samostalni preduzetnik",
-      "státní podnik"
+      "státní podnik",
+      "statni podnik"
     ],
     "generic": "SP"
   },
@@ -2838,7 +3098,9 @@
     "aliases": [
       "società per azioni",
       "SOCIETA' PER AZIONI",
-      "Sociedade por ações"
+      "Sociedade por ações",
+      "societa per azioni",
+      "Sociedade por acoes"
     ],
     "display": "SpA",
     "generic": "JSC"
@@ -2853,9 +3115,33 @@
   {
     "aliases": [
       "société privée à responsabilité limitée",
-      "société privée à responsabilité limitée unipersonnelle"
+      "société privée à responsabilité limitée unipersonnelle",
+      "societe privee a responsabilite limitee",
+      "societe privee a responsabilite limitee unipersonnelle"
     ],
     "display": "SPRL",
+    "generic": "LLC"
+  },
+  {
+    "aliases": [
+      "Sociedad Limitada",
+      "S.L.",
+      "SL",
+      "S.L.U.",
+      "SLU",
+      "Sociedad Limitada Unipersonal"
+    ],
+    "display": "SL",
+    "generic": "LLC"
+  },
+  {
+    "aliases": [
+      "SPC",
+      "S.P.C.",
+      "Single Person Company",
+      "Segregated Portfolio Company"
+    ],
+    "display": "SPC",
     "generic": "LLC"
   },
   {
@@ -2891,14 +3177,18 @@
       "societatii cu raspunderea limitata",
       "societete cu răspundere limitată",
       "società a responsabilità limitata",
-      "socitate cu responsabilitate limitata"
+      "socitate cu responsabilitate limitata",
+      "Societa a Responsabilita Limitata",
+      "societate cu raspundre limitata",
+      "societete cu raspundere limitata"
     ],
     "display": "SRL",
     "generic": "LLC"
   },
   {
     "aliases": [
-      "részvénytársaság"
+      "részvénytársaság",
+      "reszvenytarsasag"
     ],
     "display": "Rt.",
     "generic": "JSC"
@@ -2906,28 +3196,32 @@
   {
     "aliases": [
       "nyilvánosan működő részvénytársaság",
-      "Nyilvánosan működő részvénytársaság"
+      "Nyilvánosan működő részvénytársaság",
+      "nyilvanosan mukodo reszvenytarsasag"
     ],
     "display": "Nyrt.",
     "generic": "JSC"
   },
   {
     "aliases": [
-      "Zártkörűen Működő Részvénytársaság"
+      "Zártkörűen Működő Részvénytársaság",
+      "Zartkoruen Mukodo Reszvenytarsasag"
     ],
     "display": "Zrt.",
     "generic": "JSC"
   },
   {
     "aliases": [
-      "Betéti Társaság"
+      "Betéti Társaság",
+      "Beteti Tarsasag"
     ],
     "display": "Bt.",
     "generic": "LP"
   },
   {
     "aliases": [
-      "Közkereseti Társaság"
+      "Közkereseti Társaság",
+      "Kozkereseti Tarsasag"
     ],
     "display": "Kkt.",
     "generic": "GP"
@@ -2935,14 +3229,17 @@
   {
     "aliases": [
       "Egyéni Vállalkozó",
-      "Egyéni Cég"
+      "Egyéni Cég",
+      "Egyeni Vallalkozo",
+      "Egyeni Ceg"
     ],
     "generic": "SP"
   },
   {
     "aliases": [
       "Szövetkezet",
-      "szövetkezet"
+      "szövetkezet",
+      "Szovetkezet"
     ],
     "display": "Szöv.",
     "generic": "COOP"
@@ -2950,63 +3247,72 @@
   {
     "aliases": [
       "egyesület",
-      "Egyes."
+      "Egyes.",
+      "egyesulet"
     ],
     "display": "Egyes.",
     "generic": "NGO"
   },
   {
     "aliases": [
-      "alapítvány"
+      "alapítvány",
+      "alapitvany"
     ],
     "display": "Alap.",
     "generic": "NGO"
   },
   {
     "aliases": [
-      "közhasznú társaság"
+      "közhasznú társaság",
+      "kozhasznu tarsasag"
     ],
     "display": "Kht.",
     "generic": "NGO"
   },
   {
     "aliases": [
-      "európai gazdasági egyesülés"
+      "európai gazdasági egyesülés",
+      "europai gazdasagi egyesules"
     ],
     "display": "EGE",
     "generic": "COOP"
   },
   {
     "aliases": [
-      "közjogi szervezet"
+      "közjogi szervezet",
+      "kozjogi szervezet"
     ],
     "display": "Kjsz.",
     "generic": "SOE"
   },
   {
     "aliases": [
-      "külföldi székhelyű vállalkozás fióktelepe"
+      "külföldi székhelyű vállalkozás fióktelepe",
+      "kulfoldi szekhelyu vallalkozas fioktelepe"
     ],
     "display": "Kft. fióktelep",
     "generic": "LLC"
   },
   {
     "aliases": [
-      "egyszerű társaság"
+      "egyszerű társaság",
+      "egyszeru tarsasag"
     ],
     "display": "Et.",
     "generic": "GP"
   },
   {
     "aliases": [
-      "közös vállalat"
+      "közös vállalat",
+      "kozos vallalat"
     ],
     "display": "Kv.",
     "generic": "JV"
   },
   {
     "aliases": [
-      "erdészeti társulás"
+      "erdészeti társulás",
+      "erdeszeti tarsulas"
     ],
     "display": "Ets.",
     "generic": "COOP"
@@ -3050,7 +3356,8 @@
     "aliases": [
       "sirketi",
       "şirketi",
-      "şti"
+      "şti",
+      "sti"
     ],
     "display": "Sti",
     "generic": "LLC"
@@ -3070,7 +3377,9 @@
       "ЧВК",
       "Частная военная компания",
       "ChVK",
-      "Private Military Company"
+      "Private Military Company",
+      "militarische organisation",
+      "militarische Vereinigung"
     ],
     "generic": "MIL"
   },
@@ -3090,7 +3399,8 @@
   },
   {
     "aliases": [
-      "täisühing"
+      "täisühing",
+      "taisuhing"
     ],
     "display": "tü",
     "generic": "LP"
@@ -3098,7 +3408,9 @@
   {
     "aliases": [
       "uždaroji akcinė bendrovė",
-      "uždarosios akcinės bendrovės"
+      "uždarosios akcinės bendrovės",
+      "uzdaroji akcine bendrove",
+      "uzdarosios akcines bendroves"
     ],
     "display": "UAB",
     "generic": "LLC"
@@ -3152,7 +3464,19 @@
       "федеральне державне унітарне підприємство",
       "унитарное предприятие",
       "унітарнае прадпрыемства",
-      "уп"
+      "уп",
+      "derzhavne unitarne pidpryiemstvo",
+      "federalne derzhavne unitarne pidpryiemstvo",
+      "derzhavna biudzhetna ustanova",
+      "державна бюджетна установа",
+      "den fo/derale statsejede budgetinstitution",
+      "empresa orcamental do estado federal",
+      "empresa unitaria estatal",
+      "entita statali",
+      "entreprise unitaire d'etat",
+      "statni jednotny podnik",
+      "statni koncern",
+      "statny unitarny podnik"
     ],
     "compare": "",
     "generic": "SOE"
@@ -3169,7 +3493,15 @@
       "Întreprinderea unitară a statului federal",
       "Empresa Pública Unitária Federal",
       "Entreprise unitaire publique fédérale",
-      "federalne państwowe przedsiębiorstwo unitarne"
+      "federalne państwowe przedsiębiorstwo unitarne",
+      "federalna derzhavna biudzhetna ustanova",
+      "федеральна державна бюджетна установа",
+      "federalna budzetowa instytucja",
+      "foderales staatseigenes unternehmen",
+      "Intreprinderea unitara a statului federal",
+      "Empresa Publica Unitaria Federal",
+      "Entreprise unitaire publique federale",
+      "federalne panstwowe przedsiebiorstwo unitarne"
     ],
     "compare": "",
     "display": "FGBU",
@@ -3177,7 +3509,8 @@
   },
   {
     "aliases": [
-      "usaldusühing"
+      "usaldusühing",
+      "usaldusuhing"
     ],
     "display": "UÜ",
     "generic": "LP"
@@ -3191,7 +3524,8 @@
   },
   {
     "aliases": [
-      "veřejná obchodní společnost"
+      "veřejná obchodní společnost",
+      "verejna obchodni spolecnost"
     ],
     "display": "vos",
     "generic": "SP"
@@ -3285,14 +3619,16 @@
   {
     "aliases": [
       "z.s.",
-      "zapsaný spolek"
+      "zapsaný spolek",
+      "zapsany spolek"
     ],
     "display": "zs",
     "generic": "NGO"
   },
   {
     "aliases": [
-      "şube"
+      "şube",
+      "sube"
     ],
     "display": "şb"
   },
@@ -4059,7 +4395,9 @@
       "ОБЩЕСТВЕННАЯ ОРГАНИЗАЦИЯ",
       "OBSHCHESTVENNAYA ORGANIZATSIYA",
       "OBSCHESTVENNAYA ORGANIZATSIYA",
-      "OBŠČESTVENNAJA ORGANIZACIJA"
+      "OBŠČESTVENNAJA ORGANIZACIJA",
+      "OBSCESTVENNOE OB'EDINENIE",
+      "OBSCESTVENNAJA ORGANIZACIJA"
     ],
     "display": "ОО",
     "generic": "NGO"
@@ -4168,7 +4506,9 @@
       "atviroji akcinė bendrovė",
       "avatud aktsiaselts",
       "avoin osakeyhtiö",
-      "cuideachta comhstoic oscailte"
+      "cuideachta comhstoic oscailte",
+      "atviroji akcine bendrove",
+      "avoin osakeyhtio"
     ],
     "generic": "JSC"
   },
@@ -4255,7 +4595,10 @@
       "АВТОНОМНАЯ НЕКОММЕРЧЕСКАЯ ОРГАНИЗАЦИЯ",
       "AVTONOMNAYA NEKOMMERCHESKAYA ORGANIZATSIYA",
       "AVTONOMNAJA NEKOMMERČESKAJA ORGANIZACIJA",
-      "автономная некоммерческая организация"
+      "автономная некоммерческая организация",
+      "avtonomna nekomertsiina orhanizatsiia",
+      "автономна некомерційна організація",
+      "AVTONOMNAJA NEKOMMERCESKAJA ORGANIZACIJA"
     ],
     "display": "АНО",
     "generic": "NGO"
@@ -4436,7 +4779,8 @@
       "НЕДЗЯРЖАЎНАЯ АРГАНІЗАЦЫЯ",
       "NEDZIARZHAUNAYA ARHANIZATSYYA",
       "NEDZ'ARŽAŬNAJA ARHANIZACYJA",
-      "NEDZJARZHAUNAJA ARHANIZACYJA"
+      "NEDZJARZHAUNAJA ARHANIZACYJA",
+      "NEDZ'ARZAUNAJA ARHANIZACYJA"
     ],
     "display": "НДА",
     "generic": "NGO"
@@ -4445,7 +4789,8 @@
     "aliases": [
       "ДАБРАЧЫННАЯ АРГАНІЗАЦЫЯ",
       "DABRACHYNNAYA ARHANIZATSYYA",
-      "DABRAČYNNAJA ARHANIZACYJA"
+      "DABRAČYNNAJA ARHANIZACYJA",
+      "DABRACYNNAJA ARHANIZACYJA"
     ],
     "display": "ДА",
     "generic": "NGO"
@@ -4454,7 +4799,8 @@
     "aliases": [
       "ДАБРАЧЫННЫ ФОНД",
       "DABRACHYNNY FOND",
-      "DABRAČYNNY FOND"
+      "DABRAČYNNY FOND",
+      "DABRACYNNY FOND"
     ],
     "display": "ДФ",
     "generic": "NGO"
@@ -4499,7 +4845,8 @@
       "NEDERZHAVNA ORHANIZATSIYA",
       "НЕУРЯДОВА ОРГАНІЗАЦІЯ",
       "NEURYADOVA ORHANIZATSIYA",
-      "NEURJADOVA ORHANIZACIJA"
+      "NEURJADOVA ORHANIZACIJA",
+      "NEDERZAVNA ORHANIZACIJA"
     ],
     "display": "НДО",
     "generic": "NGO"
@@ -4525,7 +4872,10 @@
       "obshchestvo s ogranichennoj otvetstvennost'yu",
       "Obshchestvo s ogranichennoy otvetstvennostyu",
       "OBSHCHESTVO S OGRANICHENNOI OTVETSTVENNOSTYU",
-      "obshchestvo s ogranichennoi otvetstvennostiu"
+      "obshchestvo s ogranichennoi otvetstvennostiu",
+      "obshchestvo s ogranichennoj otvetstvennostju",
+      "obschestvo s ogranichennoj otvetstvennostju",
+      "obschestvo s ogranichennoy otvetstvennostyu"
     ],
     "display": "OOO",
     "generic": "LLC"
@@ -4703,5 +5053,13 @@
     "compare": "OOO",
     "display": "ООО",
     "generic": "LLC"
+  },
+  {
+    "aliases": [
+      "специализированное финансовое общество",
+      "СФО"
+    ],
+    "display": "СФО",
+    "generic": "FIN"
   }
 ]

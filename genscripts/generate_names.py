@@ -2,7 +2,7 @@ from collections import Counter
 from typing import Any, TypedDict
 
 import yaml
-from normality import squash_spaces
+from normality import ascii_text, squash_spaces
 
 from genscripts.util import (
     RESOURCES_PATH,
@@ -94,6 +94,37 @@ def generate_symbols_file() -> None:
     write_json(rust_out, json_data, indent=True)
 
 
+def _is_accented_latin(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    return not text.isascii() and all(ord(c) < 0x250 for c in letters)
+
+
+def _add_ascii_twins(specs: list[OrgTypeSpec]) -> tuple[int, int]:
+    """Add an unaccented copy of each accented Latin alias to its spec.
+
+    Org-type matching is casefold-only, so "SPOLKA AKCYJNA" would miss
+    "spółka akcyjna". A twin that already exists as an alias anywhere
+    is skipped, so it can never retarget another spec.
+    """
+    owner = {a.casefold(): i for i, spec in enumerate(specs) for a in spec["aliases"]}
+    added = clashes = 0
+    for i, spec in enumerate(specs):
+        for alias in list(spec["aliases"]):
+            if not _is_accented_latin(alias):
+                continue
+            twin = squash_spaces(ascii_text(alias))
+            if not twin:
+                continue
+            key = twin.casefold()
+            if key in owner:
+                clashes += owner[key] != i
+                continue
+            spec["aliases"].append(twin)
+            owner[key] = i
+            added += 1
+    return added, clashes
+
+
 def generate_org_type_file() -> None:
     """Emit `rust/data/names/org_types.json` from `resources/names/org_types.yml`.
 
@@ -144,6 +175,8 @@ def generate_org_type_file() -> None:
                 generic_types.update([out["generic"]])
             clean_types.append(out)
 
+    added, clashes = _add_ascii_twins(clean_types)
+    print(f"ASCII alias twins: {added} added, {clashes} skipped as clashes")
     print("Compare types:")
     for k, v in generic_types.most_common():
         print(f"  {k}: {v}")
