@@ -367,6 +367,22 @@
       "Communist Party of China",
       "中国共产党"
     ],
+    "CEMENT": [
+      "cement",
+      "cemento",
+      "cementownia",
+      "ciment",
+      "cimento",
+      "sementti",
+      "zement",
+      "çimento",
+      "цемент",
+      "إسمنت",
+      "اسمنت",
+      "セメント",
+      "水泥",
+      "시멘트"
+    ],
     "CHEMICAL": [
       "chem",
       "chemical",
@@ -466,6 +482,20 @@
       "諮詢",
       "顧問",
       "顾问"
+    ],
+    "COPPER": [
+      "bakır",
+      "cobre",
+      "copper",
+      "cuivre",
+      "kupfer",
+      "miedź",
+      "медный",
+      "медь",
+      "мідь",
+      "نحاس",
+      "铜业",
+      "구리"
     ],
     "CRYPTO": [
       "cripto",
@@ -568,6 +598,20 @@
       "設計師",
       "设计",
       "设计师"
+    ],
+    "DEVELOPER": [
+      "bauträger",
+      "deweloper",
+      "incorporadora",
+      "projektontwikkelaar",
+      "promoteur immobilier",
+      "promotora inmobiliaria",
+      "property developer",
+      "real estate developer",
+      "забудовник",
+      "застройщик",
+      "специализированный застройщик",
+      "房地产开发"
     ],
     "DIAMOND": [
       "brylant",
@@ -738,6 +782,25 @@
       "工学",
       "工程"
     ],
+    "ENVIRONMENTAL_PROTECTION": [
+      "environmental protection",
+      "milieubescherming",
+      "miljöskydd",
+      "miljøvern",
+      "ochrony środowiska",
+      "protección ambiental",
+      "protection de l'environnement",
+      "proteção ambiental",
+      "umweltschutz",
+      "çevre koruma",
+      "охорони навколишнього середовища",
+      "охраны окружающей среды",
+      "حماية البيئة",
+      "环保",
+      "环境保护",
+      "環境保護",
+      "환경보호"
+    ],
     "EQUIPMENT": [
       "Ausrüstung",
       "ekipman",
@@ -772,6 +835,18 @@
       "биржевое",
       "биржевой",
       "биржи"
+    ],
+    "EXPLORATION": [
+      "exploración",
+      "exploration",
+      "exploração",
+      "геологоразведка",
+      "геологоразведочная",
+      "геологорозвідка",
+      "استكشاف",
+      "勘探",
+      "探査",
+      "탐사"
     ],
     "FACTORY": [
       "fabbrica",
@@ -834,6 +909,23 @@
       "рейс",
       "рейсов",
       "рейсы"
+    ],
+    "FUEL_STATION": [
+      "akaryakıt istasyonu",
+      "filling station",
+      "gas station",
+      "gasolinera",
+      "petrol station",
+      "posto de combustível",
+      "stacja paliw",
+      "station service",
+      "tankstelle",
+      "автозаправочная станция",
+      "азс",
+      "محطة وقود",
+      "ガソリンスタンド",
+      "加油站",
+      "주유소"
     ],
     "HARDWARE": [
       "donanım",
@@ -1005,6 +1097,20 @@
       "情報",
       "情报"
     ],
+    "INTERIOR": [
+      "binnenlandse zaken",
+      "innern",
+      "inrikes",
+      "internal affairs",
+      "içişleri",
+      "spraw wewnętrznych",
+      "внутренних дел",
+      "внутрішніх справ",
+      "الداخلية",
+      "内务",
+      "内務",
+      "내무"
+    ],
     "INVESTMENT": [
       "inversiones",
       "inversión",
@@ -1027,6 +1133,7 @@
       "investmet",
       "invt",
       "иинвестиционный",
+      "инвест",
       "инвестиции",
       "инвестиционная",
       "инвестиционного",
@@ -1034,8 +1141,11 @@
       "инвестиционные",
       "инвестиционный",
       "инвестиционных",
+      "інвест",
       "інвестиционный",
       "השקעה",
+      "استثمار",
+      "الاستثمار",
       "投資",
       "投资",
       "투자"
@@ -1190,6 +1300,21 @@
       "租賃",
       "租赁"
     ],
+    "LIVESTOCK": [
+      "animal husbandry",
+      "ganadería",
+      "hayvancılık",
+      "livestock",
+      "pecuária",
+      "veeteelt",
+      "viehzucht",
+      "élevage",
+      "животноводство",
+      "тваринництво",
+      "畜牧",
+      "畜産",
+      "축산"
+    ],
     "LOGISTICS": [
       "logistic",
       "logistics",
@@ -1270,6 +1395,19 @@
       "营销",
       "銷售",
       "销售"
+    ],
+    "MATERIALS": [
+      "malzeme",
+      "materiais",
+      "materiales",
+      "materialien",
+      "materials",
+      "materiały",
+      "matériaux",
+      "материалы",
+      "матеріали",
+      "材料",
+      "자재"
     ],
     "MECHANICAL": [
       "Mecánica",
@@ -1354,8 +1492,24 @@
       "軍事",
       "軍隊"
     ],
+    "MILITARY_UNIT": [
+      "askeri birlik",
+      "jednostka wojskowa",
+      "military unit",
+      "unidad militar",
+      "unidade militar",
+      "unité militaire",
+      "воинская часть",
+      "войсковая часть",
+      "військова частина",
+      "وحدة عسكرية",
+      "部队",
+      "部隊",
+      "부대"
+    ],
     "MINING": [
       "bergbau",
+      "kopalnia",
       "maden",
       "madencilik",
       "minera",
@@ -1363,14 +1517,19 @@
       "mines",
       "mining",
       "горнодобывающая",
+      "рудник",
+      "منجم",
       "煤业",
       "煤業",
       "煤矿",
       "煤礦",
       "矿业",
       "矿产",
+      "矿山",
       "礦業",
-      "礦產"
+      "礦產",
+      "鉱山",
+      "광산"
     ],
     "MOTOR": [
       "motor",
@@ -1638,15 +1797,24 @@
     ],
     "PRISON": [
       "centre de détention",
+      "ceza infaz",
       "gefängnis",
       "maison centrale",
+      "penitenciario",
+      "penitenciária",
       "penitentiary",
       "prisión",
       "prison",
       "príosún",
+      "pénitentiaire",
+      "strafvollzug",
       "vankila",
+      "więziennictwa",
+      "виконання покарань",
+      "исполнения наказаний",
       "исправительная колония",
       "тюрьма",
+      "уголовно исполнительной системы",
       "سجن",
       "监狱"
     ],
@@ -1690,14 +1858,36 @@
       "物業"
     ],
     "RAILWAY": [
+      "caminhos de ferro",
+      "chemin de fer",
+      "chemins de fer",
+      "demiryolları",
+      "demiryolu",
+      "eisenbahn",
+      "ferrocarril",
+      "ferrocarriles",
+      "ferrovia",
+      "jernbane",
+      "järnväg",
+      "koleje",
       "railway",
       "railway company",
       "railways",
       "rlwy",
       "rly",
+      "spoorwegen",
+      "железная дорога",
       "железнодорожной",
       "железнодорожный",
-      "железной"
+      "железной",
+      "железной дороги",
+      "железные дороги",
+      "залізниця",
+      "залізниці",
+      "السكك الحديدية",
+      "鉄道",
+      "铁路",
+      "철도"
     ],
     "REALTY": [
       "bienes raíces",
@@ -1738,12 +1928,32 @@
       "재보험"
     ],
     "RESEARCH": [
+      "araştırma",
+      "badawczy",
       "forschung",
+      "forskning",
+      "investigación",
+      "kutatási",
+      "nauchno issledovatelskiy",
+      "naukovo doslidnyi",
+      "onderzoek",
+      "pesquisa",
       "recherche",
       "research",
+      "tutkimus",
       "изучение",
       "исследование",
-      "исследовательский"
+      "исследовательский",
+      "науково дослідна",
+      "науково дослідне",
+      "науково дослідний",
+      "научно исследовательская",
+      "научно исследовательский",
+      "научно исследовательское",
+      "الأبحاث",
+      "بحوث",
+      "研究",
+      "연구"
     ],
     "RESOURCES": [
       "recurso",
@@ -1973,6 +2183,18 @@
       "供給",
       "物資",
       "物资"
+    ],
+    "SURVEYING": [
+      "geodezja",
+      "surveying",
+      "surveying and mapping",
+      "topografía",
+      "vermessung",
+      "геодезия и картография",
+      "геодезії та картографії",
+      "测绘",
+      "測量",
+      "측량"
     ],
     "TACTICAL": [
       "tactical",
@@ -2386,12 +2608,22 @@
       "Subsidiary Branch",
       "branch",
       "branch of",
+      "filial",
       "filiale",
+      "oddział",
+      "succursale",
+      "sucursal",
       "zweigstelle",
+      "şube",
+      "відділення",
+      "отделение",
       "филиал",
+      "فرع",
       "分公司",
       "分行",
-      "支行"
+      "支店",
+      "支行",
+      "지점"
     ],
     "BROS": [
       "bros",
@@ -3532,6 +3764,14 @@
       "公共的な"
     ],
     "REGION": [
+      "counties",
+      "county",
+      "fylke",
+      "län",
+      "maakond",
+      "megye",
+      "powiat",
+      "powiatowy",
       "region",
       "regional",
       "regionala",
@@ -3544,6 +3784,9 @@
       "областная",
       "областное",
       "областные",
+      "округ",
+      "округа",
+      "округе",
       "район",
       "района",
       "районов"

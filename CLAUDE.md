@@ -83,6 +83,7 @@ need to run `make build` and commit the regenerated artifacts.
 * When supplementing the YAML resources in this directory, always prioritise precision over quantity.
 * In alias/symbol mappings, make sure to include only aliases that would be commonly used in a business database.
 * In mappings where common misspellings or variations are supplied, propose variants found in contractual documents, such as partial abbreviations, misspellings, simplifications, etc.
+* Pick the word a language uses inside an organisation's name, not the dictionary translation. Many languages have separate words for one English term: a "group" of companies is a *концерн*/*группа компаний*, not the *стая* of birds, and an "interior" ministry is *внутренних дел*, not the *интерьер* of a design firm. Leave out an alias that also has a common meaning outside company names (English "mine" is also a pronoun).
 
 ## Languages
 
