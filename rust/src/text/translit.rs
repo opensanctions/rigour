@@ -12,7 +12,8 @@
 use icu::experimental::transliterate::Transliterator;
 use icu::locale::Locale;
 use icu::normalizer::{ComposingNormalizerBorrowed, DecomposingNormalizerBorrowed};
-use icu::properties::{CodePointMapData, props::GeneralCategory};
+use icu::properties::CodePointMapData;
+use icu::properties::props::{GeneralCategory, Script};
 use lru::LruCache;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -464,6 +465,90 @@ fn apply_prepass(input: &str, pass: &PrePass) -> String {
     out
 }
 
+// Cyrillic letters that visually resemble Latin letters and appear in
+// mixed-script Latin tokens due to OCR noise or sanctions evasion
+// (e.g. `ADР` → `ADP`, `SВЕRBANK` → `SBERBANK`). Lowercase forms are
+// included because `Name` casefolds tokens before calling `maybe_ascii`.
+fn cyrillic_latin_homoglyph(ch: char) -> Option<char> {
+    match ch {
+        '\u{0410}' => Some('A'), // А
+        '\u{0430}' => Some('a'), // а
+        '\u{0412}' => Some('B'), // В
+        '\u{0432}' => Some('b'), // в
+        '\u{0421}' => Some('C'), // С
+        '\u{0441}' => Some('c'), // с
+        '\u{0415}' => Some('E'), // Е
+        '\u{0435}' => Some('e'), // е
+        '\u{041D}' => Some('H'), // Н
+        '\u{043D}' => Some('h'), // н
+        '\u{0406}' => Some('I'), // І (Byelorussian-Ukrainian)
+        '\u{0456}' => Some('i'), // і
+        '\u{0408}' => Some('J'), // Ј (Serbian/Macedonian)
+        '\u{0458}' => Some('j'), // ј
+        '\u{041A}' => Some('K'), // К
+        '\u{043A}' => Some('k'), // к
+        '\u{041C}' => Some('M'), // М
+        '\u{043C}' => Some('m'), // м
+        '\u{041E}' => Some('O'), // О
+        '\u{043E}' => Some('o'), // о
+        '\u{0420}' => Some('P'), // Р
+        '\u{0440}' => Some('p'), // р
+        '\u{0405}' => Some('S'), // Ѕ (Macedonian)
+        '\u{0455}' => Some('s'), // ѕ
+        '\u{0422}' => Some('T'), // Т
+        '\u{0442}' => Some('t'), // т
+        '\u{0423}' => Some('Y'), // У
+        '\u{0443}' => Some('y'), // у
+        '\u{0425}' => Some('X'), // Х
+        '\u{0445}' => Some('x'), // х
+        _ => None,
+    }
+}
+
+// Per-word Cyrillic-in-Latin homoglyph pass. For each contiguous run of
+// alphabetic characters that mixes Latin and Cyrillic letters and is
+// strictly majority-Latin (`latin_count > cyrillic_count`), fold
+// Cyrillic look-alikes to their Latin counterparts; non-homoglyph
+// Cyrillic letters in that word and pure/majority-Cyrillic words are
+// left intact for normal Cyrillic transliteration.
+fn fold_cyrillic_homoglyphs(input: &str) -> String {
+    let script_map = CodePointMapData::<Script>::new();
+    let chars: Vec<char> = input.chars().collect();
+    let mut out = String::with_capacity(input.len());
+    let mut i = 0;
+    while i < chars.len() {
+        if !chars[i].is_alphabetic() {
+            out.push(chars[i]);
+            i += 1;
+            continue;
+        }
+        let start = i;
+        let end = (i..chars.len())
+            .find(|&j| !chars[j].is_alphabetic())
+            .unwrap_or(chars.len());
+        let mut latin_count = 0usize;
+        let mut cyrillic_count = 0usize;
+        for &ch in &chars[start..end] {
+            match script_map.get(ch) {
+                Script::Latin => latin_count += 1,
+                Script::Cyrillic => cyrillic_count += 1,
+                _ => {}
+            }
+        }
+        if cyrillic_count > 0 && latin_count > cyrillic_count {
+            for &ch in &chars[start..end] {
+                out.push(cyrillic_latin_homoglyph(ch).unwrap_or(ch));
+            }
+        } else {
+            for &ch in &chars[start..end] {
+                out.push(ch);
+            }
+        }
+        i = end;
+    }
+    out
+}
+
 fn ascii_fallback(input: &str) -> String {
     if input.is_ascii() {
         return input.to_string();
@@ -518,19 +603,24 @@ static MAYBE_ASCII_CACHE: LazyLock<Mutex<LruCache<String, Option<String>>>> =
 /// If every distinguishing script in `text` is in
 /// `LATINIZE_SCRIPTS`, transliterate to ASCII via a layered pipeline:
 ///
-/// 1. **Per-script pass** (Cyrillic → Latin, Greek → Latin, etc.) —
+/// 1. **Cyrillic-in-Latin homoglyph fold** — when `text` mixes Latin
+///    and Cyrillic, any strictly majority-Latin alphabetic word folds
+///    Cyrillic look-alikes (`Р → P`, `С → C`, `В → B`, …) to their
+///    Latin counterparts before transliteration. Pure and
+///    majority-Cyrillic words pass through untouched.
+/// 2. **Per-script pass** (Cyrillic → Latin, Greek → Latin, etc.) —
 ///    non-Latin scripts go through their ICU4X transliterator to
 ///    produce Latin output. Latin input skips this step. A per-script
 ///    pre-pass first substitutes common ASCII spellings for letters
 ///    ICU4X renders in a scholarly form (`Шевченко → Shevchenko`, not
 ///    `Sevcenko`); native Latin diacritics still fold (`Škoda → Skoda`).
-/// 2. **NFKD + nonspacing-mark strip** — decomposes base+combiner
+/// 3. **NFKD + nonspacing-mark strip** — decomposes base+combiner
 ///    sequences (é → e + acute → e) and resolves compatibility
 ///    variants (modifier letter ʱ → ɦ, superscript ᵋ → ɛ).
-/// 3. **CLDR Latin-ASCII pass** — applied unconditionally. Handles
+/// 4. **CLDR Latin-ASCII pass** — applied unconditionally. Handles
 ///    Latin Extended letters (`ĸ → q`, `ĳ → ij`, `ƙ → k`, `ɓ → b`,
-///    …) including the simplified base letters surfaced by step 2.
-/// 4. **`ASCII_FALLBACK`** — rigour's opinionated overrides for
+///    …) including the simplified base letters surfaced by step 3.
+/// 5. **`ASCII_FALLBACK`** — rigour's opinionated overrides for
 ///    cases where CLDR's Latin-ASCII keeps a non-ASCII letter
 ///    (e.g. Azerbaijani schwa `Ə → A`, African uppercase IPA letters
 ///    `Ʒ → Z`, `Ɔ → O`, …).
@@ -570,6 +660,9 @@ pub fn maybe_ascii(text: &str, drop: bool) -> String {
     let mut result = ComposingNormalizerBorrowed::new_nfc()
         .normalize(text)
         .into_owned();
+    if scripts.contains(&"Latin") && scripts.contains(&"Cyrillic") {
+        result = fold_cyrillic_homoglyphs(&result);
+    }
     for script in scripts {
         if script == "Latin" {
             continue;
@@ -727,6 +820,49 @@ mod tests {
         let out = maybe_ascii("Hello мир", false);
         assert!(out.is_ascii(), "{out}");
         assert!(out.starts_with("Hello "), "{out}");
+    }
+
+    #[test]
+    fn maybe_ascii_cyrillic_homoglyphs_in_latin() {
+        let cases = [
+            // Majority-Latin tokens fold Cyrillic look-alikes to Latin.
+            ("AD\u{0420}", "ADP"),                  // Cyrillic Р
+            ("ad\u{0440}", "adp"),                  // casefolded Cyrillic р
+            ("A\u{0421}ME", "ACME"),                // Cyrillic С
+            ("a\u{0441}me", "acme"),                // Cyrillic с
+            ("S\u{0412}\u{0415}RBANK", "SBERBANK"), // Cyrillic В, Е
+            ("s\u{0432}\u{0435}rbank", "sberbank"), // casefolded Cyrillic в, е
+            ("\u{041D}ELLO", "HELLO"),              // Cyrillic Н
+            ("\u{043D}ello", "hello"),              // Cyrillic н
+            ("\u{0423}ES", "YES"),                  // Cyrillic У
+            ("\u{0443}es", "yes"),                  // Cyrillic у
+            ("\u{0425}YZ", "XYZ"),                  // Cyrillic Х
+            ("\u{0445}yz", "xyz"),                  // Cyrillic х
+            ("\u{0405}TAR", "STAR"),                // Cyrillic Ѕ
+            ("\u{0455}tar", "star"),                // Cyrillic ѕ
+            // Identical-shape homoglyphs (including Ukrainian І, Serbian Ј).
+            ("\u{0410}BC", "ABC"),           // Cyrillic А
+            ("\u{0406}BM", "IBM"),           // Cyrillic І
+            ("\u{0408}PMORGAN", "JPMORGAN"), // Cyrillic Ј
+            ("\u{041A}PMG", "KPMG"),         // Cyrillic К
+            ("\u{041C}ETA", "META"),         // Cyrillic М
+            ("\u{041E}PEC", "OPEC"),         // Cyrillic О
+            ("\u{0422}ESLA", "TESLA"),       // Cyrillic Т
+            // Non-homoglyph Cyrillic inside a majority-Latin word still transliterates.
+            ("Sber\u{0448}ank", "Sbershank"), // Cyrillic ш → sh
+            ("Vla\u{0434}imir", "Vladimir"),  // Cyrillic д → d
+            // Pure Cyrillic, majority-Cyrillic, and 50/50 ties stay on Cyrillic transliteration.
+            ("Петров", "Petrov"),
+            ("Hello мир", "Hello mir"),
+            ("\u{0421}-300", "S-300"),
+            ("\u{0421}-300 Missile", "S-300 Missile"),
+            ("Сбeрбанк", "Sberbank"), // 7 Cyrillic + 1 Latin `e`
+            ("A\u{0420}", "AR"),      // 1 Latin == 1 Cyrillic tie
+            // Mixed-word phrases fold only the majority-Latin word.
+            ("AD\u{0420} Петров", "ADP Petrov"),
+            ("AD\u{0420}-500", "ADP-500"),
+        ];
+        check(&cases, false);
     }
 
     #[test]
