@@ -1711,6 +1711,21 @@ org_domains:
     - 保险公司 # Chinese (simplified)
     - ins
     - 보험 # Korean
+    - försäkring # Swedish
+    - försäkringar # Swedish
+    - forsikring # Norwegian, Danish
+    - assurances # French
+    - ubezpieczenia # Polish
+    - ubezpieczeń # Polish
+    - vakuutus # Finnish
+    - biztosító # Hungarian
+    - verzekering # Dutch
+    - verzekeringen # Dutch
+    - страхование # Russian
+    - страхова # Ukrainian
+    - 保険 # Japanese
+    - تأمين # Arabic
+    - للتأمين # Arabic
   intel:
     - intel # en (abbreviation)
     - intelligence # en
@@ -3224,6 +3239,16 @@ org_domains:
     - pwr
     - 发电 # Chinese (simplified)
     - 發電 # Chinese (traditional)
+    - power generation
+    - thermal power
+    - генерирующая компания # Russian
+    - генеруюча компанія # Ukrainian
+    - stromerzeugung # German
+    - 火电 # Chinese (simplified)
+    - 火力発電 # Japanese
+    - 화력발전 # Korean
+    - توليد الطاقة # Arabic
+    - توليد الكهرباء # Arabic
   chemical:
     - chemical
     - chemicals
@@ -3920,6 +3945,646 @@ org_domains:
     - ガソリンスタンド # Japanese
     - 주유소 # Korean
     - محطة وقود # Arabic
+  clothing:
+    - clothing
+    - apparel
+    - garment
+    - garments
+    - одежда # Russian
+    - швейная # Russian
+    - одяг # Ukrainian
+    - швейна # Ukrainian
+    - bekleidung # German
+    - vêtements # French
+    - confection # French
+    - confecciones # Spanish
+    - confecções # Portuguese
+    - vestuário # Portuguese
+    - odzież # Polish
+    - giyim # Turkish
+    - konfeksiyon # Turkish
+    - 服装 # Chinese (simplified)
+    - 制衣 # Chinese (simplified)
+    - 服飾 # Chinese (traditional), Japanese
+    - 衣料 # Japanese
+    - 의류 # Korean
+    - ملابس # Arabic
+    - الملابس # Arabic
+  textile:
+    - textile
+    - textiles
+    - текстиль # Russian
+    - текстильная # Russian
+    - текстильний # Ukrainian
+    - textil # German, Spanish, Portuguese, Swedish
+    - tekstil # Turkish, Norwegian
+    - tekstylia # Polish
+    - textiel # Dutch
+    - 纺织 # Chinese (simplified)
+    - 紡織 # Chinese (traditional)
+    - 紡績 # Japanese
+    - 섬유 # Korean
+    - 방직 # Korean
+    - نسيج # Arabic
+    - منسوجات # Arabic
+  decoration:
+    - decoration
+    - interior decoration
+    - architectural decoration
+    - декор # Russian, Ukrainian
+    - décoration # French
+    - decoración # Spanish
+    - decoração # Portuguese
+    - dekoracja # Polish
+    - dekorasyon # Turkish
+    - 装饰 # Chinese (simplified)
+    - 裝飾 # Chinese (traditional)
+    - 装修 # Chinese (simplified), renovation and fit-out
+    - 内装 # Japanese
+    - 인테리어 # Korean
+    - ديكور # Arabic
+  food:
+    - food
+    - foods
+    - foodstuff
+    - foodstuffs
+    - продукты питания # Russian
+    - пищевая # Russian
+    - пищевой # Russian
+    - харчова # Ukrainian
+    - харчові # Ukrainian
+    - lebensmittel # German
+    - nahrungsmittel # German
+    - alimentaire # French
+    - alimentaires # French
+    - alimentos # Spanish, Portuguese
+    - alimentación # Spanish
+    - alimentar # Portuguese
+    - żywność # Polish
+    - spożywcze # Polish
+    - gıda # Turkish
+    - livsmedel # Swedish
+    - næringsmiddel # Norwegian, Danish
+    - levensmiddelen # Dutch
+    - voedingsmiddelen # Dutch
+    - 食品 # Chinese, Japanese
+    - 식품 # Korean
+    - أغذية # Arabic
+    - الأغذية # Arabic
+    - للمواد الغذائية # Arabic
+  catering:
+    - catering
+    - общественного питания # Russian
+    - громадського харчування # Ukrainian
+    - traiteur # French
+    - 餐饮 # Chinese (simplified)
+    - 餐飲 # Chinese (traditional)
+    - ケータリング # Japanese
+    - 케이터링 # Korean
+    - تموين # Arabic
+    - للتموين # Arabic
+  advertising:
+    - advertising
+    - реклама # Russian, Ukrainian
+    - рекламное # Russian
+    - рекламная # Russian
+    - рекламна # Ukrainian
+    - werbung # German
+    - werbeagentur # German
+    - publicité # French
+    - publicidad # Spanish
+    - publicidade # Portuguese
+    - reklama # Polish
+    - reklam # Turkish, Swedish
+    - reclame # Dutch
+    - 广告 # Chinese (simplified)
+    - 廣告 # Chinese (traditional)
+    - 広告 # Japanese
+    - 광고 # Korean
+    - إعلان # Arabic
+    - للإعلان # Arabic
+    - دعاية # Arabic
+  brokerage:
+    - brokerage
+    - broker
+    - brokers
+    - брокер # Russian, Ukrainian
+    - брокерская # Russian
+    - брокерська # Ukrainian
+    - courtage # French
+    - corretaje # Spanish
+    - corretora # Portuguese
+    - corretagem # Portuguese
+    - maklerski # Polish
+    - aracı kurum # Turkish
+    - 经纪 # Chinese (simplified)
+    - 經紀 # Chinese (traditional)
+    - 중개 # Korean
+    - وساطة # Arabic
+    - للوساطة # Arabic
+  biotech:
+    - biotechnology
+    - biotech
+    - biotechnologies
+    - биотехнологии # Russian
+    - біотехнології # Ukrainian
+    - biotechnologie # German, French, Dutch
+    - biotecnología # Spanish
+    - biotecnologia # Portuguese
+    - biotechnologia # Polish
+    - biyoteknoloji # Turkish
+    - 生物技术 # Chinese (simplified)
+    - 生物科技 # Chinese
+    - バイオテクノロジー # Japanese
+    - 생명공학 # Korean
+    - التكنولوجيا الحيوية # Arabic
+  tourism:
+    - tourism
+    - travel
+    - туризм # Russian, Ukrainian
+    - туристическая # Russian
+    - туристична # Ukrainian
+    - туроператор # Russian, Ukrainian
+    - tourismus # German
+    - reisen # German
+    - tourisme # French
+    - voyages # French
+    - turismo # Spanish, Portuguese
+    - viajes # Spanish
+    - viagens # Portuguese
+    - turystyka # Polish
+    - turystyczne # Polish
+    - turizm # Turkish
+    - seyahat # Turkish
+    - reizen # Dutch
+    - matkailu # Finnish
+    - 旅游 # Chinese (simplified)
+    - 旅遊 # Chinese (traditional)
+    - 旅行 # Chinese, Japanese
+    - 観光 # Japanese
+    - 여행 # Korean
+    - 관광 # Korean
+    - سياحة # Arabic
+    - للسياحة # Arabic
+    - السفر # Arabic
+  training:
+    - training
+    - training center
+    - training centre
+    - учебный центр # Russian
+    - повышения квалификации # Russian
+    - навчальний центр # Ukrainian
+    - schulung # German
+    - ausbildung # German
+    - centre de formation # French
+    - capacitación # Spanish
+    - formação # Portuguese
+    - szkolenia # Polish
+    - utbildning # Swedish
+    - opplæring # Norwegian
+    - 培训 # Chinese (simplified)
+    - 研修 # Japanese
+    - 연수 # Korean
+    - تدريب # Arabic
+    - للتدريب # Arabic
+  processing:
+    - processing
+    - переработка # Russian
+    - переработки # Russian
+    - перерабатывающая # Russian
+    - переробка # Ukrainian
+    - переробна # Ukrainian
+    - verarbeitung # German
+    - procesamiento # Spanish
+    - processamento # Portuguese
+    - przetwórstwo # Polish
+    - işleme # Turkish
+    - 加工 # Chinese, Japanese
+    - 가공 # Korean
+  freight_forwarding:
+    - freight forwarding
+    - freight forwarder
+    - forwarding
+    - экспедирование # Russian
+    - транспортно экспедиционная # Russian
+    - транспортно експедиційна # Ukrainian
+    - spedition # German
+    - spediteur # German
+    - transitaire # French
+    - transitario # Spanish
+    - agente de carga # Spanish, Portuguese
+    - spedycja # Polish
+    - spedycyjna # Polish
+    - 货运代理 # Chinese (simplified)
+    - 貨運代理 # Chinese (traditional)
+    - フォワーダー # Japanese
+    - 포워딩 # Korean
+  water_conservancy:
+    - water conservancy
+    - water resources
+    - водного хозяйства # Russian
+    - водных ресурсов # Russian
+    - водного господарства # Ukrainian
+    - водних ресурсів # Ukrainian
+    - wasserwirtschaft # German
+    - recursos hídricos # Spanish, Portuguese
+    - gospodarki wodnej # Polish
+    - su işleri # Turkish
+    - 水利 # Chinese
+    - 水資源 # Japanese
+    - 수자원 # Korean
+    - الموارد المائية # Arabic
+  software:
+    - software
+    - программное обеспечение # Russian
+    - программного обеспечения # Russian
+    - програмне забезпечення # Ukrainian
+    - logiciel # French
+    - logiciels # French
+    - oprogramowanie # Polish
+    - yazılım # Turkish
+    - 软件 # Chinese (simplified)
+    - 軟體 # Chinese (traditional)
+    - ソフトウェア # Japanese
+    - 소프트웨어 # Korean
+    - برمجيات # Arabic
+    - البرمجيات # Arabic
+  printing:
+    - printing
+    - printers
+    - типография # Russian
+    - полиграфия # Russian
+    - полиграфическая # Russian
+    - друкарня # Ukrainian
+    - поліграфія # Ukrainian
+    - druckerei # German
+    - imprimerie # French
+    - imprenta # Spanish
+    - gráfica # Portuguese (Brazilian)
+    - drukarnia # Polish
+    - matbaa # Turkish
+    - tryckeri # Swedish
+    - trykkeri # Norwegian, Danish
+    - drukkerij # Dutch
+    - 印刷 # Chinese, Japanese
+    - 인쇄 # Korean
+    - مطبعة # Arabic
+    - للطباعة # Arabic
+  furniture:
+    - furniture
+    - мебель # Russian
+    - мебельная # Russian
+    - меблі # Ukrainian
+    - меблева # Ukrainian
+    - möbel # German
+    - meubles # French
+    - muebles # Spanish
+    - móveis # Portuguese (Brazilian)
+    - mobiliário # Portuguese
+    - meble # Polish
+    - mobilya # Turkish
+    - möbler # Swedish
+    - møbler # Norwegian, Danish
+    - meubelen # Dutch
+    - 家具 # Chinese, Japanese
+    - 가구 # Korean
+    - أثاث # Arabic
+    - للأثاث # Arabic
+  paper:
+    - paper
+    - pulp and paper
+    - бумага # Russian
+    - бумажная # Russian
+    - целлюлозно бумажный # Russian
+    - папір # Ukrainian
+    - паперова # Ukrainian
+    - papier # German, French, Polish, Dutch
+    - papel # Spanish, Portuguese
+    - papelera # Spanish
+    - kağıt # Turkish
+    - papper # Swedish
+    - papir # Norwegian, Danish
+    - 纸业 # Chinese (simplified)
+    - 造纸 # Chinese (simplified)
+    - 製紙 # Japanese
+    - 제지 # Korean
+    - ورق # Arabic
+    - الورق # Arabic
+  plastics:
+    - plastics
+    - plastic
+    - пластик # Russian
+    - пластмасс # Russian
+    - пластмас # Ukrainian
+    - kunststoff # German
+    - kunststoffe # German
+    - plastiques # French
+    - plásticos # Spanish, Portuguese
+    - tworzywa sztuczne # Polish
+    - plastik # Turkish, Polish
+    - 塑料 # Chinese (simplified)
+    - 塑胶 # Chinese (simplified)
+    - プラスチック # Japanese
+    - 플라스틱 # Korean
+    - بلاستيك # Arabic
+  glass:
+    - glass
+    - стекло # Russian
+    - стекольный # Russian
+    - скло # Ukrainian
+    - glas # German, Dutch, Swedish
+    - verre # French
+    - verrerie # French
+    - vidrio # Spanish
+    - vidros # Portuguese
+    - szkło # Polish
+    - 玻璃 # Chinese
+    - ガラス # Japanese
+    - 유리 # Korean
+    - زجاج # Arabic
+  gold:
+    - gold
+    - золото # Russian
+    - золотодобывающая # Russian
+    - oro # Spanish
+    - ouro # Portuguese
+    - złoto # Polish
+    - altın # Turkish
+    - guld # Swedish, Danish
+    - gull # Norwegian
+    - goud # Dutch
+    - 黄金 # Chinese (simplified)
+    - 골드 # Korean
+    - ذهب # Arabic
+    - الذهب # Arabic
+  fishery:
+    - fishery
+    - fisheries
+    - fishing
+    - seafood
+    - рыболовецкий # Russian
+    - рыбная # Russian
+    - рыбный # Russian
+    - рибна # Ukrainian
+    - fischerei # German
+    - pêche # French
+    - pêcherie # French
+    - pesca # Spanish, Portuguese
+    - pesquera # Spanish
+    - mariscos # Spanish
+    - rybołówstwo # Polish
+    - balıkçılık # Turkish
+    - su ürünleri # Turkish
+    - fiskeri # Norwegian, Danish
+    - visserij # Dutch
+    - 渔业 # Chinese (simplified)
+    - 水产 # Chinese (simplified)
+    - 漁業 # Japanese
+    - 水産 # Japanese
+    - 수산 # Korean
+    - 어업 # Korean
+    - صيد الأسماك # Arabic
+  tobacco:
+    - tobacco
+    - табак # Russian
+    - табачная # Russian
+    - тютюн # Ukrainian
+    - тютюнова # Ukrainian
+    - tabak # German, Dutch, Polish
+    - tabac # French
+    - tabaco # Spanish, Portuguese
+    - tytoniowe # Polish
+    - tütün # Turkish
+    - tobak # Swedish
+    - tobakk # Norwegian
+    - 烟草 # Chinese (simplified)
+    - 煙草 # Chinese (traditional), Japanese
+    - たばこ # Japanese
+    - 담배 # Korean
+    - تبغ # Arabic
+    - التبغ # Arabic
+  warehouse:
+    - warehouse
+    - warehousing
+    - storage
+    - склад # Russian, Ukrainian
+    - складской # Russian
+    - складська # Ukrainian
+    - lagerhaus # German
+    - entrepôt # French
+    - entreposage # French
+    - almacén # Spanish
+    - almacenes # Spanish
+    - armazém # Portuguese
+    - armazéns # Portuguese
+    - magazyn # Polish
+    - depolama # Turkish
+    - 仓储 # Chinese (simplified)
+    - 倉儲 # Chinese (traditional)
+    - 倉庫 # Japanese
+    - 창고 # Korean
+    - مستودع # Arabic
+    - مخازن # Arabic
+    - تخزين # Arabic
+  cleaning:
+    - cleaning
+    - cleaners
+    - клининг # Russian
+    - клининговая # Russian
+    - клінінг # Ukrainian
+    - reinigung # German
+    - gebäudereinigung # German
+    - nettoyage # French
+    - limpieza # Spanish
+    - limpeza # Portuguese
+    - sprzątanie # Polish
+    - temizlik # Turkish
+    - rengjøring # Norwegian
+    - schoonmaak # Dutch
+    - 清洁 # Chinese (simplified)
+    - 保洁 # Chinese (simplified)
+    - 清掃 # Japanese
+    - 청소 # Korean
+    - تنظيف # Arabic
+    - للتنظيف # Arabic
+  recruitment:
+    - recruitment
+    - recruiting
+    - staffing
+    - employment agency
+    - кадровое агентство # Russian
+    - рекрутинг # Russian
+    - кадрове агентство # Ukrainian
+    - personalvermittlung # German
+    - personaldienstleistungen # German
+    - recrutement # French
+    - intérim # French
+    - reclutamiento # Spanish
+    - recrutamento # Portuguese
+    - rekrutacja # Polish
+    - agencja pracy # Polish
+    - insan kaynakları # Turkish
+    - bemanning # Swedish, Norwegian
+    - uitzendbureau # Dutch
+    - 人力资源 # Chinese (simplified)
+    - 人材派遣 # Japanese
+    - 인력 # Korean
+    - توظيف # Arabic
+    - للتوظيف # Arabic
+  audit:
+    - audit
+    - auditing
+    - auditors
+    - аудит # Russian, Ukrainian
+    - аудиторская # Russian
+    - аудиторська # Ukrainian
+    - wirtschaftsprüfung # German
+    - wirtschaftsprüfer # German
+    - auditoría # Spanish
+    - auditores # Spanish, Portuguese
+    - auditoria # Portuguese
+    - audyt # Polish
+    - denetim # Turkish
+    - 审计 # Chinese (simplified)
+    - 審計 # Chinese (traditional)
+    - 監査 # Japanese
+    - تدقيق # Arabic
+  accounting:
+    - accounting
+    - accountants
+    - bookkeeping
+    - бухгалтерские услуги # Russian
+    - бухгалтерская # Russian
+    - бухгалтерські # Ukrainian
+    - buchhaltung # German
+    - comptabilité # French
+    - expertise comptable # French
+    - contabilidad # Spanish
+    - contadores # Spanish
+    - contabilidade # Portuguese
+    - księgowość # Polish
+    - biuro rachunkowe # Polish
+    - muhasebe # Turkish
+    - mali müşavirlik # Turkish
+    - redovisning # Swedish
+    - regnskap # Norwegian
+    - boekhouding # Dutch
+    - 会计 # Chinese (simplified)
+    - 會計 # Chinese (traditional)
+    - 会計 # Japanese
+    - 회계 # Korean
+    - محاسبة # Arabic
+    - للمحاسبة # Arabic
+  law_firm:
+    - law firm
+    - law office
+    - law offices
+    - attorneys
+    - solicitors
+    - lawyers
+    - адвокатское бюро # Russian
+    - юридическая фирма # Russian
+    - юридическая компания # Russian
+    - юридична фірма # Ukrainian
+    - юридична компанія # Ukrainian
+    - rechtsanwälte # German
+    - anwaltskanzlei # German
+    - avocats # French
+    - cabinet d'avocats # French
+    - abogados # Spanish
+    - bufete # Spanish
+    - advogados # Portuguese
+    - advocacia # Portuguese
+    - kancelaria prawna # Polish
+    - kancelaria adwokacka # Polish
+    - hukuk bürosu # Turkish
+    - avukatlık # Turkish
+    - advokatbyrå # Swedish
+    - advokatfirma # Norwegian, Danish
+    - advocatenkantoor # Dutch
+    - advocaten # Dutch
+    - asianajotoimisto # Finnish
+    - ügyvédi iroda # Hungarian
+    - 律师事务所 # Chinese (simplified)
+    - 律師事務所 # Chinese (traditional)
+    - 法律事務所 # Japanese
+    - 법무법인 # Korean
+    - 법률사무소 # Korean
+    - مكتب محاماة # Arabic
+    - للمحاماة # Arabic
+  church:
+    - church
+    - церковь # Russian
+    - церкви # Russian
+    - приход # Russian
+    - церква # Ukrainian
+    - парафія # Ukrainian
+    - kirche # German
+    - kirchengemeinde # German
+    - église # French
+    - iglesia # Spanish
+    - igreja # Portuguese
+    - kościół # Polish
+    - parafia # Polish
+    - kilise # Turkish
+    - kyrka # Swedish
+    - kirke # Norwegian, Danish
+    - kerk # Dutch
+    - seurakunta # Finnish
+    - 教会 # Chinese, Japanese
+    - 교회 # Korean
+    - كنيسة # Arabic
+  mosque:
+    - mosque
+    - мечеть # Russian
+    - мечеті # Ukrainian
+    - moschee # German
+    - mosquée # French
+    - mezquita # Spanish
+    - mesquita # Portuguese
+    - meczet # Polish
+    - cami # Turkish
+    - camii # Turkish
+    - moské # Swedish
+    - moskee # Dutch
+    - 清真寺 # Chinese
+    - モスク # Japanese
+    - 모스크 # Korean
+    - مسجد # Arabic
+    - جامع # Arabic
+  college:
+    - college
+    - colleges
+    - колледж # Russian
+    - коледж # Ukrainian
+    - collège # French
+    - kolej # Turkish
+    - kolegium # Polish
+    - högskola # Swedish
+    - høgskole # Norwegian
+    - hogeschool # Dutch
+    - 短期大学 # Japanese
+    - 전문대학 # Korean
+    - كلية # Arabic
+  clinic:
+    - clinic
+    - clinics
+    - клиника # Russian
+    - клиники # Russian
+    - клініка # Ukrainian
+    - klinik # German, Turkish, Swedish, Danish
+    - klinikum # German
+    - clinique # French
+    - clínica # Spanish, Portuguese
+    - klinika # Polish
+    - kliniek # Dutch
+    - klinikka # Finnish
+    - 诊所 # Chinese (simplified)
+    - 診所 # Chinese (traditional)
+    - クリニック # Japanese
+    - 클리닉 # Korean
+    - عيادة # Arabic
+    - مستوصف # Arabic
 person_symbols:
   jr:
     - "Jr"
