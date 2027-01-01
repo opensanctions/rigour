@@ -2125,14 +2125,6 @@ types:
       - S.L.U.
       - SLU
       - Sociedad Limitada Unipersonal
-  - display: SPC
-    generic: LLC
-    aliases:
-      - SPC
-      - S.P.C.
-      - Single Person Company
-      - Segregated Portfolio Company
-
   - display: SRL
     generic: LLC
     aliases:

@@ -46,7 +46,9 @@ org_symbols:
     - shirkat
     - חברה
     - società
+    - societa
     - société
+    - societe
     - sociedad
     - gesellschaft
     - vennootschap
@@ -58,6 +60,7 @@ org_symbols:
     - Εταιρεία
     - Etaireia
     - společnost
+    - spolecnost
     - şirket
     - yhtiö
     - 公司
@@ -660,6 +663,7 @@ org_symbols:
     - repubblica
     - republika
     - república
+    - republica
     - 共和国
     - cumhuriyet
     - جمهورية
@@ -805,6 +809,7 @@ org_symbols:
     - indústria
     - endustriyel
     - endüstri
+    - endustri
     - sanayi
     - 業界
     - inds
@@ -1296,6 +1301,7 @@ org_symbols:
     - soluzioni
     - solutii
     - soluções
+    - solucoes
     - soluciones
     - solusi
     - soln
@@ -1338,6 +1344,7 @@ org_symbols:
     - προϊόντα
     - ürün
     - ürünler
+    - urunler
     - prod
     - prods
   alliance:
@@ -1410,6 +1417,7 @@ org_symbols:
     - союза
     - unión
     - União
+    - Uniao
     - ユニオン
     - 組合
     - 联盟
@@ -1730,6 +1738,7 @@ org_domains:
     - immobilien
     - imobiliare
     - imobiliária
+    - imobiliaria
     - inmobiliaria
     - недвижимость
     - недвижимостью
@@ -1931,6 +1940,7 @@ org_domains:
     - армейского
     - армейской
     - ejército
+    - ejercito
     - ordu # Turkish
     - kara kuvvetleri # Turkish - full phrase "land forces", too specific
     - 陆军 # Chinese (simplified)
@@ -1948,6 +1958,7 @@ org_domains:
     - авиационная
     - авиационные
     - havacılık # Turkish
+    - havacilik
     - havacılığı # Turkish
     - 航空 # Chinese (simplified & traditional)
     - 航空业 # Chinese (simplified) - means "aviation industry", too generic
@@ -2006,6 +2017,7 @@ org_domains:
     - flughäfen
     - lufthaven
     - aéroport
+    - aeroport
     - aéroports
     - aérodrome
     - aérodromes
@@ -2208,6 +2220,7 @@ org_domains:
     - petrol # Turkish
     - petrokimya # Turkish
     - petróleo # Spanish
+    - petroleo
     - petrolero # Spanish
     - petro
   steel:
@@ -2223,6 +2236,7 @@ org_domains:
     - acero # Spanish
     - metalúrgico # Spanish - adjective
     - metalúrgica # Spanish - adjective
+    - metalurgica
     - siderúrgico # Spanish - adjective
     - 钢铁 # Chinese (simplified)
     - 鋼鐵 # Chinese (traditional)
@@ -2316,6 +2330,7 @@ org_domains:
     - madencilik # Turkish
     - maden # Turkish
     - minería # Spanish
+    - mineria
     # - minero # Spanish - adjective or means "miner" (person)
     - minera # Spanish
     # - 采矿 # Chinese (simplified) - verb "to mine"
@@ -2457,6 +2472,7 @@ org_domains:
     - ingegneri
     - ingeniérie
     - ingeniería
+    - ingenieria
     - inženýrství
     - inženiring
     - inzhiniring
@@ -2604,6 +2620,7 @@ org_domains:
     - islami
     - islamo
     - islâmico
+    - islamico
   reinsurance:
     - reinsurance
     - re-assurance
@@ -2716,7 +2733,9 @@ org_domains:
     - строительства
     - строительная
     - inşaat # Turkish
+    - insaat
     - construcción # Spanish
+    - construccion
     - constructora # Spanish
     - 建设 # Chinese (simplified)
     - 建設 # Chinese (traditional)
@@ -2743,6 +2762,7 @@ org_domains:
     - 建筑物 # Chinese (simplified)
     - 建築物 # Chinese (traditional)
     - yapı # Turkish
+    - yapi
     - bldg
     - bldgs
     - 建材 # Chinese (simplified & traditional)
@@ -2761,8 +2781,10 @@ org_domains:
     - beratung
     - コンサルティング
     - danışmanlık # Turkish
+    - danismanlik
     - danışman # Turkish
     - consultoría # Spanish
+    - consultoria
     - consultora # Spanish
     - asesoría # Spanish
     - 咨询 # Chinese (simplified)
@@ -2914,6 +2936,7 @@ org_domains:
     - МЕХАНИЧЕСКИЙ
     - Mekhanicheskiy
     - Mecánica
+    - Mecanica
   transport:
     - transport
     - transportation
@@ -2931,6 +2954,7 @@ org_domains:
     - транспортного
     - ulaşım # Turkish
     - taşımacılık # Turkish
+    - tasimacilik
     - nakliye # Turkish
     - 运输 # Chinese (simplified)
     - 運輸 # Chinese (traditional)
@@ -3023,6 +3047,7 @@ org_domains:
     - elettronica
     - electrónico
     - electrónica
+    - electronica
     - elektronisk
     - електронний
     - електронна
@@ -3055,6 +3080,7 @@ org_domains:
     - elektrikli # Turkish
     - eléctrico # Spanish
     - eléctrica # Spanish
+    - electrica
     - electricidad # Spanish
     - 电气 # Chinese (simplified)
     - 電氣 # Chinese (traditional)
@@ -3152,6 +3178,7 @@ org_domains:
     - kimyevi # Turkish
     - químico # Spanish
     - química # Spanish
+    - quimica
     - 化学 # Chinese (simplified)
     - 化學 # Chinese (traditional)
     - 化工 # Chinese (simplified & traditional)
@@ -3203,6 +3230,7 @@ org_domains:
     - ЛОГИСТИКС
     - lojistik # Turkish
     - logística # Spanish
+    - logistica
     - 物流 # Chinese (simplified & traditional)
     - 后勤 # Chinese (simplified)
     - 後勤 # Chinese (traditional)
@@ -3257,6 +3285,7 @@ org_domains:
     - banca
     - banco
     - bankası
+    - bankasi
     - banki
     - 銀行
     - बैंक
@@ -3409,7 +3438,9 @@ org_domains:
     - tıp # Turkish
     - sağlık # Turkish
     - médico # Spanish
+    - medico
     - médica # Spanish
+    - medica
     - medicina # Spanish
     - 医疗 # Chinese (simplified)
     - 醫療 # Chinese (traditional)

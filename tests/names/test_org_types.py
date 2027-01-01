@@ -56,9 +56,10 @@ def test_display_form() -> None:
         ("agrim aviation pvt ltd", True, "agrim aviation llc"),
         ("botaş aş", True, "botaş jsc"),
         ("panazeate sl", True, "panazeate llc"),
-        # Accented aliases also match their unaccented spelling.
+        # Accented phrases also match unaccented; single words do not.
         ("alior bank spolka akcyjna", True, "alior bank jsc"),
         ("cong ty tnhh thinh cuong", True, "llc thinh cuong"),
+        ("kim yong ju", True, "kim yong ju"),
     ],
 )
 def test_replace_compare(text: str, generic: bool, expected: str) -> None:

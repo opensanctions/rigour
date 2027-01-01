@@ -1026,8 +1026,6 @@
       "A.ö.R.",
       "Anstalt des öffentlichen Rechts",
       "Anstalt öffentlichen Rechts",
-      "AoR",
-      "A.o.R.",
       "Anstalt des offentlichen Rechts",
       "Anstalt offentlichen Rechts"
     ],
@@ -1041,9 +1039,6 @@
       "KöR",
       "Körperschaft des öffentlichen Rechts",
       "Körperschaft öffentlichen Rechts",
-      "KdoR",
-      "K.d.o.R.",
-      "KoR",
       "Korperschaft des offentlichen Rechts",
       "Korperschaft offentlichen Rechts"
     ],
@@ -1344,8 +1339,7 @@
       "akc. spolecnost",
       "a. spolecnost",
       "Anonim Ortaklik",
-      "anonim sirketi",
-      "AS"
+      "anonim sirketi"
     ],
     "display": "AS",
     "generic": "JSC"
@@ -1450,9 +1444,7 @@
       "sociedad cooperativa",
       "spółdzielni",
       "кооперация",
-      "кооператив",
-      "cooperatif",
-      "spoldzielni"
+      "кооператив"
     ],
     "generic": "COOP"
   },
@@ -1529,8 +1521,7 @@
   },
   {
     "aliases": [
-      "compañía",
-      "compania"
+      "compañía"
     ],
     "display": "cía",
     "generic": "LLC"
@@ -1619,8 +1610,7 @@
   {
     "aliases": [
       "éénpersoons-BVBA",
-      "eenpersoons besloten vennootschap met beperkte aansprakelijkheid",
-      "eenpersoons-BVBA"
+      "eenpersoons besloten vennootschap met beperkte aansprakelijkheid"
     ],
     "compare": "bvba",
     "display": "éénpersoons-BVBA",
@@ -1659,8 +1649,7 @@
   },
   {
     "aliases": [
-      "einkahlutafélag",
-      "einkahlutafelag"
+      "einkahlutafélag"
     ],
     "display": "ehf.",
     "generic": "LLC"
@@ -1844,8 +1833,7 @@
   },
   {
     "aliases": [
-      "hlutafélag",
-      "hlutafelag"
+      "hlutafélag"
     ],
     "compare": "Hf",
     "display": "Hf.",
@@ -1927,8 +1915,7 @@
       "Incorporée",
       "Incs",
       "in",
-      "I N C",
-      "incorporee"
+      "I N C"
     ],
     "display": "Inc",
     "generic": "LLC"
@@ -1945,8 +1932,7 @@
   },
   {
     "aliases": [
-      "iværksætterselskab",
-      "ivaerksaetterselskab"
+      "iværksætterselskab"
     ],
     "display": "ivs",
     "generic": "LLC"
@@ -2017,8 +2003,7 @@
     "aliases": [
       "jusikhoesa",
       "㈜",
-      "주식회사",
-      "(ju)"
+      "주식회사"
     ],
     "generic": "JSC"
   },
@@ -2108,16 +2093,14 @@
       "komanditní společnost",
       "komandītsabiedrība",
       "kommanditselskab",
-      "komanditni spolecnost",
-      "komanditsabiedriba"
+      "komanditni spolecnost"
     ],
     "display": "ks",
     "generic": "LP"
   },
   {
     "aliases": [
-      "kommandiittiyhtiö",
-      "kommandiittiyhtio"
+      "kommandiittiyhtiö"
     ],
     "display": "ky",
     "generic": "LP"
@@ -2261,8 +2244,7 @@
       "Pvt Limited",
       "Private Ltd",
       "WLL",
-      "W.L.L.",
-      "Limitee"
+      "W.L.L."
     ],
     "display": "Ltd",
     "generic": "LLC"
@@ -2341,8 +2323,7 @@
   },
   {
     "aliases": [
-      "mittetulundusühing",
-      "mittetulundusuhing"
+      "mittetulundusühing"
     ],
     "display": "mtü",
     "generic": "NGO"
@@ -2592,8 +2573,7 @@
       "Oy Company Ab",
       "Company Oy Ab",
       "O.Y.",
-      "O/Y",
-      "osakeyhtio"
+      "O/Y"
     ],
     "display": "oy",
     "generic": "LLC"
@@ -2608,8 +2588,7 @@
   },
   {
     "aliases": [
-      "osaühing",
-      "osauhing"
+      "osaühing"
     ],
     "display": "oü"
   },
@@ -2659,8 +2638,7 @@
   {
     "aliases": [
       "partnerselskab",
-      "pilnsabiedrība",
-      "pilnsabiedriba"
+      "pilnsabiedrība"
     ],
     "display": "ps"
   },
@@ -2741,8 +2719,7 @@
   },
   {
     "aliases": [
-      "säätiö",
-      "saatio"
+      "säätiö"
     ],
     "display": "rs"
   },
@@ -2763,7 +2740,6 @@
     "aliases": [
       "reykjavikurfélag",
       "Registrerad förening",
-      "reykjavikurfelag",
       "Registrerad forening"
     ],
     "display": "rf",
@@ -2990,8 +2966,7 @@
   },
   {
     "aliases": [
-      "sameignarfélag",
-      "sameignarfelag"
+      "sameignarfélag"
     ],
     "display": "sf",
     "generic": "GP"
@@ -3136,16 +3111,6 @@
   },
   {
     "aliases": [
-      "SPC",
-      "S.P.C.",
-      "Single Person Company",
-      "Segregated Portfolio Company"
-    ],
-    "display": "SPC",
-    "generic": "LLC"
-  },
-  {
-    "aliases": [
       "intreprinderea cu responsabilitate limitata",
       "s.r.l",
       "s.r.l.",
@@ -3187,8 +3152,7 @@
   },
   {
     "aliases": [
-      "részvénytársaság",
-      "reszvenytarsasag"
+      "részvénytársaság"
     ],
     "display": "Rt.",
     "generic": "JSC"
@@ -3238,8 +3202,7 @@
   {
     "aliases": [
       "Szövetkezet",
-      "szövetkezet",
-      "Szovetkezet"
+      "szövetkezet"
     ],
     "display": "Szöv.",
     "generic": "COOP"
@@ -3247,16 +3210,14 @@
   {
     "aliases": [
       "egyesület",
-      "Egyes.",
-      "egyesulet"
+      "Egyes."
     ],
     "display": "Egyes.",
     "generic": "NGO"
   },
   {
     "aliases": [
-      "alapítvány",
-      "alapitvany"
+      "alapítvány"
     ],
     "display": "Alap.",
     "generic": "NGO"
@@ -3356,8 +3317,7 @@
     "aliases": [
       "sirketi",
       "şirketi",
-      "şti",
-      "sti"
+      "şti"
     ],
     "display": "Sti",
     "generic": "LLC"
@@ -3399,8 +3359,7 @@
   },
   {
     "aliases": [
-      "täisühing",
-      "taisuhing"
+      "täisühing"
     ],
     "display": "tü",
     "generic": "LP"
@@ -3509,8 +3468,7 @@
   },
   {
     "aliases": [
-      "usaldusühing",
-      "usaldusuhing"
+      "usaldusühing"
     ],
     "display": "UÜ",
     "generic": "LP"
@@ -3627,8 +3585,7 @@
   },
   {
     "aliases": [
-      "şube",
-      "sube"
+      "şube"
     ],
     "display": "şb"
   },

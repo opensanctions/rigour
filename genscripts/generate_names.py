@@ -84,11 +84,10 @@ def generate_symbols_file() -> None:
                 if len(group) == 0:
                     continue
             values = {norm_string(v) for v in items}
-            mapping[str(group)] = [v for v in values if len(v) > 0]
+            sorted_values = sorted(v for v in values if len(v) > 0)
+            mapping[str(group)] = sorted_values
 
-        added, clashes = _add_ascii_twins(list(mapping.values()))
-        print(f"{section}: {added} ASCII alias twins added, {clashes} skipped as clashes")
-        json_data[section.strip().lower()] = {k: sorted(set(v)) for k, v in mapping.items()}
+        json_data[section.strip().lower()] = mapping
 
     rust_out = RUST_DATA_PATH / "names" / "symbols.json"
     rust_out.parent.mkdir(parents=True, exist_ok=True)
@@ -101,18 +100,20 @@ def _is_accented_latin(text: str) -> bool:
 
 
 def _add_ascii_twins(groups: list[list[str]]) -> tuple[int, int]:
-    """Add an unaccented copy of each accented Latin alias to its group.
+    """Add an unaccented copy of each accented multi-word Latin alias.
 
     Matching is casefold-only, so "SPOLKA AKCYJNA" would miss
-    "spółka akcyjna". A twin that already exists in another group is
-    skipped, so it can never retarget an alias. Returns the number of
-    twins added and skipped.
+    "spółka akcyjna". Single words are left out because they collide
+    with unrelated words and names once unaccented ("jū" and the name
+    "Ju"); list those by hand where they are safe. A twin that already
+    exists in another group is skipped, so it can never retarget an
+    alias. Returns the number of twins added and skipped.
     """
     owner = {a.casefold(): i for i, group in enumerate(groups) for a in group}
     added = clashes = 0
     for i, group in enumerate(groups):
         for alias in list(group):
-            if not _is_accented_latin(alias):
+            if " " not in alias or not _is_accented_latin(alias):
                 continue
             twin = squash_spaces(ascii_text(alias))
             if not twin:
