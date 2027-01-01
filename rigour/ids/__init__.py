@@ -9,8 +9,7 @@ need to introduce a proper, structured identification scheme for identifiers, wi
 """
 
 from functools import cache
-
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 from rigour.ids.common import IdentifierFormat
 from rigour.ids.imo import IMO
