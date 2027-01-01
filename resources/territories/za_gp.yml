@@ -1,0 +1,16 @@
+name: Gauteng
+full_name: Gauteng (South Africa)
+qid: Q133083
+other_codes:
+  - za-gt
+is_country: false
+is_ftm: false
+is_jurisdiction: true
+level: regional
+parent: za
+names_strong:
+  - Gauteng Province
+names_weak: []
+places:
+  - Johannesburg
+  - Pretoria

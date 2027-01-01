@@ -1,0 +1,13 @@
+name: Limpopo
+full_name: Limpopo (South Africa)
+qid: Q134907
+other_codes:
+  - za-np
+is_country: false
+is_ftm: false
+is_jurisdiction: true
+level: regional
+parent: za
+names_strong:
+  - Limpopo Province
+names_weak: []

@@ -1,0 +1,13 @@
+name: North West Province
+full_name: North West Province (South Africa)
+qid: Q165956
+is_country: false
+is_ftm: false
+is_jurisdiction: true
+level: regional
+parent: za
+names_strong: []
+names_weak:
+  - Noordwes
+places:
+  - North West
