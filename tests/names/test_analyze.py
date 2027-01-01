@@ -353,6 +353,8 @@ def test_tagger_no_duplicate_spans_on_repeated_tokens() -> None:
         ),
         ("삼성 유한공사", {Symbol(Cat.ORG_CLASS, "LLC")}),
         ("합장강 무역 회사", {Symbol(Cat.SYMBOL, "TRADE")}),
+        # Accented aliases also match their unaccented spelling.
+        ("Tirkstoff Bendrove", {Symbol(Cat.SYMBOL, "CO")}),
     ],
 )
 def test_org_tagger_symbols(text: str, symbols: set[Symbol]) -> None:  # corpus-dependent

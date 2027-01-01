@@ -84,10 +84,11 @@ def generate_symbols_file() -> None:
                 if len(group) == 0:
                     continue
             values = {norm_string(v) for v in items}
-            sorted_values = sorted(v for v in values if len(v) > 0)
-            mapping[str(group)] = sorted_values
+            mapping[str(group)] = [v for v in values if len(v) > 0]
 
-        json_data[section.strip().lower()] = mapping
+        added, clashes = _add_ascii_twins(list(mapping.values()))
+        print(f"{section}: {added} ASCII alias twins added, {clashes} skipped as clashes")
+        json_data[section.strip().lower()] = {k: sorted(set(v)) for k, v in mapping.items()}
 
     rust_out = RUST_DATA_PATH / "names" / "symbols.json"
     rust_out.parent.mkdir(parents=True, exist_ok=True)
@@ -99,17 +100,18 @@ def _is_accented_latin(text: str) -> bool:
     return not text.isascii() and all(ord(c) < 0x250 for c in letters)
 
 
-def _add_ascii_twins(specs: list[OrgTypeSpec]) -> tuple[int, int]:
-    """Add an unaccented copy of each accented Latin alias to its spec.
+def _add_ascii_twins(groups: list[list[str]]) -> tuple[int, int]:
+    """Add an unaccented copy of each accented Latin alias to its group.
 
-    Org-type matching is casefold-only, so "SPOLKA AKCYJNA" would miss
-    "spółka akcyjna". A twin that already exists as an alias anywhere
-    is skipped, so it can never retarget another spec.
+    Matching is casefold-only, so "SPOLKA AKCYJNA" would miss
+    "spółka akcyjna". A twin that already exists in another group is
+    skipped, so it can never retarget an alias. Returns the number of
+    twins added and skipped.
     """
-    owner = {a.casefold(): i for i, spec in enumerate(specs) for a in spec["aliases"]}
+    owner = {a.casefold(): i for i, group in enumerate(groups) for a in group}
     added = clashes = 0
-    for i, spec in enumerate(specs):
-        for alias in list(spec["aliases"]):
+    for i, group in enumerate(groups):
+        for alias in list(group):
             if not _is_accented_latin(alias):
                 continue
             twin = squash_spaces(ascii_text(alias))
@@ -119,7 +121,7 @@ def _add_ascii_twins(specs: list[OrgTypeSpec]) -> tuple[int, int]:
             if key in owner:
                 clashes += owner[key] != i
                 continue
-            spec["aliases"].append(twin)
+            group.append(twin)
             owner[key] = i
             added += 1
     return added, clashes
@@ -175,7 +177,7 @@ def generate_org_type_file() -> None:
                 generic_types.update([out["generic"]])
             clean_types.append(out)
 
-    added, clashes = _add_ascii_twins(clean_types)
+    added, clashes = _add_ascii_twins([t["aliases"] for t in clean_types])
     print(f"ASCII alias twins: {added} added, {clashes} skipped as clashes")
     print("Compare types:")
     for k, v in generic_types.most_common():
