@@ -1,0 +1,14 @@
+name: KwaZulu-Natal
+full_name: KwaZulu-Natal (South Africa)
+qid: Q81725
+other_codes:
+  - za-nl
+is_country: false
+is_ftm: false
+is_jurisdiction: true
+level: regional
+parent: za
+names_strong:
+  - KwaZulu-Natal Province
+  - KZN
+names_weak: []
