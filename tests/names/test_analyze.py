@@ -353,11 +353,25 @@ def test_tagger_no_duplicate_spans_on_repeated_tokens() -> None:
         ),
         ("삼성 유한공사", {Symbol(Cat.ORG_CLASS, "LLC")}),
         ("합장강 무역 회사", {Symbol(Cat.SYMBOL, "TRADE")}),
+        # Common accented words are also listed unaccented.
+        ("Societe de Minage", {Symbol(Cat.SYMBOL, "CO")}),
     ],
 )
 def test_org_tagger_symbols(text: str, symbols: set[Symbol]) -> None:  # corpus-dependent
     name = _analyze(ORG, text, rewrite=False)
     assert symbols <= name.symbols, name.symbols
+
+
+@pytest.mark.parametrize(
+    "text, symbol",
+    [
+        # Turkish "tıp" (medicine), Latvian "(jū)" (legal form).
+        ("Silver Tip Energy", Symbol(Cat.DOMAIN, "MEDICAL")),
+        ("Kim Yong Ju", Symbol(Cat.ORG_CLASS, "JSC")),
+    ],
+)
+def test_ambiguous_unaccented_words_are_not_tagged(text: str, symbol: Symbol) -> None:
+    assert symbol not in _analyze(ORG, text, rewrite=False).symbols
 
 
 def test_org_class_needs_word_boundary() -> None:
