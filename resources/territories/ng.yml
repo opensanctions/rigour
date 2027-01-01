@@ -4,13 +4,6 @@ region: Africa
 subregion: Western Africa
 alpha3: nga
 qid: Q1033
-other_qids:
-  - Q503936
-  - Q811142
-  - Q320852
-  - Q387745
-  - Q464953
-  - Q49277476
 is_country: true
 is_ftm: true
 is_jurisdiction: true
