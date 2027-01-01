@@ -67,3 +67,12 @@ def test_ogrn():
     # === Formatting Tests ===
     # Check if formatting returns as expected
     assert OGRN.format("1027739552642") == "1027739552642"
+
+
+def test_ogrn_is_valid_surrounding_text():
+    # is_valid must reject, not raise on, text that merely contains an OGRN.
+    assert not OGRN.is_valid("1027739552642 OGRN")
+    assert not OGRN.is_valid("1027739552642 ")
+    assert not OGRN.is_valid("1027739552642\n")
+    assert not OGRN.is_valid(" 1027739552642")
+    assert OGRN.normalize("1027739552642 OGRN") == "1027739552642"

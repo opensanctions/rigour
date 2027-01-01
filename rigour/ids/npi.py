@@ -20,7 +20,7 @@ class NPI(IdentifierFormat):
     @classmethod
     def is_valid(cls, text: str) -> bool:
         """Determine if the given string is a valid NPI."""
-        if NPI_RE.match(text) is None:
+        if NPI_RE.fullmatch(text) is None:
             return False
 
         if text in INVALID:
