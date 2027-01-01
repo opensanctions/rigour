@@ -1,0 +1,12 @@
+name: Western Cape
+full_name: Western Cape (South Africa)
+qid: Q127167
+is_country: false
+is_ftm: false
+is_jurisdiction: true
+level: regional
+parent: za
+names_strong:
+  - Western Cape Province
+names_weak:
+  - Wes-Kaap

@@ -1,3 +1,5 @@
+import pytest
+
 from rigour.territories import lookup_by_identifier, lookup_territory
 
 
@@ -124,3 +126,24 @@ def test_places_lookup():
     # A place never shadows a territory's own name.
     terr = lookup_territory("Iran")
     assert terr and terr.code == "ir"
+
+
+@pytest.mark.parametrize(
+    ("text", "code"),
+    [
+        ("Kano State", "ng-kn"),
+        ("Lagos", "ng-la"),
+        ("Abuja", "ng-fc"),
+        ("Niger State", "ng-ni"),
+        ("Niger", "ne"),
+        ("Gauteng", "za-gp"),
+        ("ZA-NL", "za-kzn"),
+        ("North West", "za-nw"),
+        ("Q503936", "ng-ba"),
+    ],
+)
+def test_subdivision_lookup(text: str, code: str):
+    """Subdivisions resolve by name, place, code and QID without shadowing countries."""
+    terr = lookup_territory(text)
+    assert terr is not None
+    assert terr.code == code
